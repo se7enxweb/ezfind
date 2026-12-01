@@ -62,7 +62,7 @@
             </div>
             <div class="a4-field">
                 <div class="a4-actions">
-                    <button type="submit" class="a4-btn a4-btn-primary" name="ezfind-elevate-browseforobject" value="1" title="{'Browse for the object to associate elevation to.'|i18n( 'extension/ezfind/elevate' )|wash}">{'Elevate object'|i18n( 'extension/ezfind/elevate' )}</button>
+                    <button type="submit" class="a4-btn a4-btn-primary" name="ezfind-elevate-browseforobject" value="1" title="{'Browse for the object to associate elevation to.'|i18n( 'extension/ezfind/elevate' )|wash}"><span class="a4-icon a4-bi-arrow-up-circle" aria-hidden="true"></span>{'Elevate object'|i18n( 'extension/ezfind/elevate' )}</button>
                 </div>
             </div>
         </div>
@@ -85,8 +85,8 @@
             <div class="a4-field">
                 <input type="hidden" name="elevateObjectID" value="{$elevatedObject.id|wash}" />
                 <div class="a4-actions">
-                    <button type="submit" class="a4-btn a4-btn-primary" name="ezfind-elevate-do" value="1" title="{'Store elevation'|i18n( 'extension/ezfind/elevate' )|wash}">{'Elevate'|i18n( 'extension/ezfind/elevate' )}</button>
-                    <button type="submit" class="a4-btn" name="ezfind-elevate-cancel" value="1" title="{'Cancel elevation'|i18n( 'extension/ezfind/elevate' )|wash}">{'Cancel'|i18n( 'extension/ezfind/elevate' )}</button>
+                    <button type="submit" class="a4-btn a4-btn-primary" name="ezfind-elevate-do" value="1" title="{'Store elevation'|i18n( 'extension/ezfind/elevate' )|wash}"><span class="a4-icon a4-bi-floppy" aria-hidden="true"></span>{'Elevate'|i18n( 'extension/ezfind/elevate' )}</button>
+                    <button type="submit" class="a4-btn" name="ezfind-elevate-cancel" value="1" title="{'Cancel elevation'|i18n( 'extension/ezfind/elevate' )|wash}"><span class="a4-icon a4-bi-x-lg" aria-hidden="true"></span>{'Cancel'|i18n( 'extension/ezfind/elevate' )}</button>
                 </div>
             </div>
         </div>
@@ -181,9 +181,9 @@
         <input type="hidden" name="Key" value="ezfind_elevate_preview_configurations" />
         <input type="hidden" name="RedirectURIAfterSet" value="ezfind/elevate" />
         {if $preview}
-        <button type="submit" class="a4-btn a4-btn-small" name="Value" value="0" aria-pressed="true" title="{'Hide preview of existing elevate configurations.'|i18n( 'extension/ezfind/elevate' )|wash}">{'Preview existing configurations'|i18n( 'extension/ezfind/elevate' )}</button>
+        <button type="submit" class="a4-btn a4-btn-small" name="Value" value="0" aria-pressed="true" title="{'Hide preview of existing elevate configurations.'|i18n( 'extension/ezfind/elevate' )|wash}"><span class="a4-icon a4-bi-eye" aria-hidden="true"></span>{'Preview existing configurations'|i18n( 'extension/ezfind/elevate' )}</button>
         {else}
-        <button type="submit" class="a4-btn a4-btn-small" name="Value" value="1" aria-pressed="false" title="{'Show preview of existing elevate configurations.'|i18n( 'extension/ezfind/elevate' )|wash}">{'Preview existing configurations'|i18n( 'extension/ezfind/elevate' )}</button>
+        <button type="submit" class="a4-btn a4-btn-small" name="Value" value="1" aria-pressed="false" title="{'Show preview of existing elevate configurations.'|i18n( 'extension/ezfind/elevate' )|wash}"><span class="a4-icon a4-bi-eye" aria-hidden="true"></span>{'Preview existing configurations'|i18n( 'extension/ezfind/elevate' )}</button>
         {/if}
     </form>
     {/if}
