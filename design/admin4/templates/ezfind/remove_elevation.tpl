@@ -46,10 +46,10 @@
 <div class="a4-toolbar is-bottom">
     <div class="a4-actions">
     {if is_set( $feedback.removal_back_link )}
-        <a class="a4-btn" href={$feedback.removal_back_link|ezurl}>{'Back'|i18n( 'extension/ezfind/elevate' )}</a>
+        <a class="a4-btn" href={$feedback.removal_back_link|ezurl}><span class="a4-icon a4-bi-arrow-left" aria-hidden="true"></span>{'Back'|i18n( 'extension/ezfind/elevate' )}</a>
     {else}
-        <button type="submit" class="a4-btn a4-btn-danger" name="ezfind-removeelevation-do" value="1" title="{'Confirm removal of the elevate configuration'|i18n( 'extension/ezfind/elevate' )|wash}">{'Remove'|i18n( 'extension/ezfind/elevate' )}</button>
-        <button type="submit" class="a4-btn" name="ezfind-removeelevation-cancel" value="1" title="{'Cancel removal of the elevate configuration'|i18n( 'extension/ezfind/elevate' )|wash}">{'Cancel'|i18n( 'extension/ezfind/elevate' )}</button>
+        <button type="submit" class="a4-btn a4-btn-danger" name="ezfind-removeelevation-do" value="1" title="{'Confirm removal of the elevate configuration'|i18n( 'extension/ezfind/elevate' )|wash}"><span class="a4-icon a4-bi-trash" aria-hidden="true"></span>{'Remove'|i18n( 'extension/ezfind/elevate' )}</button>
+        <button type="submit" class="a4-btn" name="ezfind-removeelevation-cancel" value="1" title="{'Cancel removal of the elevate configuration'|i18n( 'extension/ezfind/elevate' )|wash}"><span class="a4-icon a4-bi-x-lg" aria-hidden="true"></span>{'Cancel'|i18n( 'extension/ezfind/elevate' )}</button>
     {/if}
     </div>
 </div>

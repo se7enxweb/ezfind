@@ -229,6 +229,11 @@ The page also lists the existing elevations and filters them by phrase and
 language. `ezfind/elevation_detail/<object id>` lists every phrase an object is
 elevated for, and `ezfind/remove_elevation` removes one.
 
+In admin4 every action button of these pages carries its icon before the label
+(`<span class="a4-icon a4-bi-<name>" aria-hidden="true"></span>`, an icon of the
+kernel's admin components), and the templates use only the shared `a4-*`
+classes.
+
 ### The admin search
 
 Which header search and search page the administration shows depends on the
