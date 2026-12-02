@@ -48,7 +48,7 @@
                 <input type="hidden" name="elevateObjectID" value="{$elevatedObject.id|wash}" />
                 <input type="hidden" name="redirectURI" value="{$baseurl|wash}" />
                 <div class="a4-actions">
-                    <button type="submit" class="a4-btn a4-btn-primary" name="ezfind-elevate-do" value="1" title="{'Store elevation'|i18n( 'extension/ezfind/elevate' )|wash}">{'Elevate'|i18n( 'extension/ezfind/elevate' )}</button>
+                    <button type="submit" class="a4-btn a4-btn-primary" name="ezfind-elevate-do" value="1" title="{'Store elevation'|i18n( 'extension/ezfind/elevate' )|wash}"><span class="a4-icon a4-bi-floppy" aria-hidden="true"></span>{'Elevate'|i18n( 'extension/ezfind/elevate' )}</button>
                 </div>
             </div>
         </div>

@@ -127,7 +127,7 @@
         </div>
         <h3 class="a4-h3">{'By object'|i18n( 'extension/ezfind/elevate' )}</h3>
         <div class="a4-actions">
-            <button type="submit" class="a4-btn" name="ezfind-searchelevateconfigurations-browse" value="1" title="{'Choose an object to see its elevate configurations.'|i18n( 'extension/ezfind/elevate' )|wash}">{'Browse'|i18n( 'extension/ezfind/elevate' )}</button>
+            <button type="submit" class="a4-btn" name="ezfind-searchelevateconfigurations-browse" value="1" title="{'Choose an object to see its elevate configurations.'|i18n( 'extension/ezfind/elevate' )|wash}"><span class="a4-icon a4-bi-search" aria-hidden="true"></span>{'Browse'|i18n( 'extension/ezfind/elevate' )}</button>
         </div>
     </div>
 </section>
