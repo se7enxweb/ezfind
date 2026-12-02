@@ -1,7 +1,7 @@
 {
     "name": "se7enxweb/ezfind",
     "description": "eZ Find LS: Apache Solr search for Exponential, with relevance ranking, highlighting, facets, spell checking, search suggestions, elevation and more-like-this.",
-    "type": "ezpublish-legacy-extension",
+    "type": "exponential-extension",
     "keywords": [
         "exponential",
         "ezpublish-legacy",
@@ -33,13 +33,14 @@
     "require": {
         "php": ">=8.0",
         "ext-curl": "*",
-        "se7enxweb/ezpublish-legacy-installer": "*",
+        "se7enxweb/exponential-legacy-installer": "^2.2.6",
         "se7enxweb/exponential": ">=6.0.0 || dev-main"
     },
     "replace": {
         "se7enxweb/ezfind-ls": "self.version"
     },
     "extra": {
+        "exponential-extension-name": "ezfind",
         "ezpublish-legacy-extension-name": "ezfind",
         "installer-name": "ezfind"
     }
