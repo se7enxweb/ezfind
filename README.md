@@ -428,3 +428,5 @@ eZ Find was created by eZ Systems AS for eZ Publish, whose legacy line its
 creator later discontinued, together with contributors from the eZ Community
 (see [CREDITS.txt](CREDITS.txt)). 7x and the Exponential Foundation maintain it
 for Exponential.
+
+**Official status:** Officially Supported for Exponential 6.

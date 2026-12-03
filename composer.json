@@ -40,6 +40,7 @@
         "se7enxweb/ezfind-ls": "self.version"
     },
     "extra": {
+        "exponential": { "status": "supported" },
         "exponential-extension-name": "ezfind",
         "ezpublish-legacy-extension-name": "ezfind",
         "installer-name": "ezfind"
