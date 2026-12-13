@@ -849,8 +849,8 @@
         <translation>A busca tardou: %1 ms, usando </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Complemento de busca eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, con tecnoloxía Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Complemento de busca eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, con tecnoloxía Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

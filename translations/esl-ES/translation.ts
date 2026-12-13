@@ -886,8 +886,8 @@
         <translation>El motor de búsqueda no pudo ejecutar esta búsqueda</translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Plugin de búsqueda eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, con la tecnología de Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Plugin de búsqueda eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, con la tecnología de Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

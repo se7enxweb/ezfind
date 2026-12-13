@@ -849,8 +849,8 @@
         <translation>శోధనకు పట్టిన సమయం: %1 మి.సె., వినియోగం: </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version శోధన ప్లగిన్ &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 ఆధారితం</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version శోధన ప్లగిన్ &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion ఆధారితం</translation>
     </message>
     <message>
         <source>eZ Find %version search plugin &amp;copy; 1999-2013 eZ Systems AS, powered by Apache Solr 3.6.1</source>

@@ -849,8 +849,8 @@
         <translation>Vyhľadávanie trvalo: %1 ms, s použitím </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Zásuvný modul vyhľadávania eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, používa Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Zásuvný modul vyhľadávania eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, používa Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

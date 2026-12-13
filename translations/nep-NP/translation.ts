@@ -849,8 +849,8 @@
         <translation>खोजले लियो: %1 मिलिसेकेन्ड, प्रयोग गरेर </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version खोज प्लगइन &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 द्वारा सञ्चालित</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version खोज प्लगइन &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion द्वारा सञ्चालित</translation>
     </message>
 </context>
 <context>

@@ -849,8 +849,8 @@
         <translation>Cymerodd y chwiliad: %1 msec, gan ddefnyddio </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Ategyn chwilio eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, wedi&apos;i bweru gan Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Ategyn chwilio eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, wedi&apos;i bweru gan Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

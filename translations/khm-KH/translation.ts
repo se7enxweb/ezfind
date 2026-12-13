@@ -849,8 +849,8 @@
         <translation>ការស្វែងរកចំណាយ៖ %1 មីលីវិនាទី ដោយប្រើ </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>ម៉ូឌុលជំនួយស្វែងរក eZ Find %version &amp;copy; 1999-2014 eZ Systems AS ដំណើរការដោយ Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>ម៉ូឌុលជំនួយស្វែងរក eZ Find %version &amp;copy; 1999-2014 eZ Systems AS ដំណើរការដោយ Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

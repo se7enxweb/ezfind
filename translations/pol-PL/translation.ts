@@ -849,8 +849,8 @@
         <translation>Wyszukiwanie zajeło : %1 milisekund, zużywając </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version, wtyczka wyszukiwania &amp;copy; 1999-2014 eZ Systems AS, oparta na Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version, wtyczka wyszukiwania &amp;copy; 1999-2014 eZ Systems AS, oparta na Apache Solr %solrversion</translation>
     </message>
     <message>
         <source>eZ Find %version search plugin &amp;copy; 1999-2013 eZ Systems AS, powered by Apache Solr 3.6.1</source>

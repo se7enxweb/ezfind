@@ -849,8 +849,8 @@
         <translation>Okunoonya kwatwala: %1 msec, nga bakozesa </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Ekyongerezo ky&apos;okunoonya eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, ekikozesa Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Ekyongerezo ky&apos;okunoonya eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, ekikozesa Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

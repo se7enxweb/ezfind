@@ -849,8 +849,8 @@
         <translation>ئىزدەش ۋاقتى: %1 مىللىسېكۇنت، ئىشلەتكىنى </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version ئىزدەش قىستۇرمىسى &amp;copy; 1999-2014 eZ Systems AS، Apache Solr 4.7.0 ئاساسىدا</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version ئىزدەش قىستۇرمىسى &amp;copy; 1999-2014 eZ Systems AS، Apache Solr %solrversion ئاساسىدا</translation>
     </message>
 </context>
 <context>

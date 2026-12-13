@@ -849,8 +849,8 @@
         <translation>Thug an lorg: %1 ms, le </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Plugan luirg eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, le Apache Solr 4.7.0 ga stiùireadh</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Plugan luirg eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, le Apache Solr %solrversion ga stiùireadh</translation>
     </message>
 </context>
 <context>

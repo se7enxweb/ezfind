@@ -849,8 +849,8 @@
         <translation>การค้นหาใช้เวลา: %1 มิลลิวินาที โดยใช้ </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>ปลั๊กอินค้นหา eZ Find %version &amp;copy; 1999-2014 eZ Systems AS ขับเคลื่อนโดย Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>ปลั๊กอินค้นหา eZ Find %version &amp;copy; 1999-2014 eZ Systems AS ขับเคลื่อนโดย Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

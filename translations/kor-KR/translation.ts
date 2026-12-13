@@ -849,8 +849,8 @@
         <translation>검색 소요 시간: %1 ms, 사용: </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version 검색 플러그인 &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 기반</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version 검색 플러그인 &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion 기반</translation>
     </message>
 </context>
 <context>

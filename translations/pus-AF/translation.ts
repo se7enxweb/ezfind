@@ -849,8 +849,8 @@
         <translation>لټون %1 msecs ونیول، کارول شوی </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>د eZ Find %version د لټون پلګین &amp;copy; 1999-2014 eZ Systems AS، د Apache Solr 4.7.0 پر بنسټ</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>د eZ Find %version د لټون پلګین &amp;copy; 1999-2014 eZ Systems AS، د Apache Solr %solrversion پر بنسټ</translation>
     </message>
 </context>
 <context>

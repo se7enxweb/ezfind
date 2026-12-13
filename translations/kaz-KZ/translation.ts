@@ -849,8 +849,8 @@
         <translation>Іздеу %1 мс алды, қолданылғаны: </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version іздеу плагині &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 негізінде жұмыс істейді</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version іздеу плагині &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion негізінде жұмыс істейді</translation>
     </message>
 </context>
 <context>

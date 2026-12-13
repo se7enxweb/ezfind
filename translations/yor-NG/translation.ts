@@ -849,8 +849,8 @@
         <translation>Ìwádìí gba: %1 msecs, nípa lílo </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Pọ́lọ́gì ìwádìí eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, tí Apache Solr 4.7.0 ń fún ní agbára</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Pọ́lọ́gì ìwádìí eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, tí Apache Solr %solrversion ń fún ní agbára</translation>
     </message>
     <message>
         <source>eZ Find %version search plugin &amp;copy; 1999-2013 eZ Systems AS, powered by Apache Solr 3.6.1</source>

@@ -849,8 +849,8 @@
         <translation>It-tfittxija ħadet: %1 msek, bl-użu ta&apos; </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Plugin tat-tfittxija eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, imħaddem minn Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Plugin tat-tfittxija eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, imħaddem minn Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

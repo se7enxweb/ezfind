@@ -849,8 +849,8 @@
         <translation>Ua lawe ka ʻimi: %1 msecs, me ka hoʻohana ʻana i </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Pākuʻi ʻimi eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, i hāʻawi ʻia e Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Pākuʻi ʻimi eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, i hāʻawi ʻia e Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

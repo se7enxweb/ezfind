@@ -849,8 +849,8 @@
         <translation>لبھت وچ ویلا لگا: %1 ملی سیکنڈ، ورتدے ہوئے </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version لبھت پلگ اِن &amp;copy; 1999-2014 eZ Systems AS، Apache Solr 4.7.0 ولوں چلایا</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version لبھت پلگ اِن &amp;copy; 1999-2014 eZ Systems AS، Apache Solr %solrversion ولوں چلایا</translation>
     </message>
 </context>
 <context>

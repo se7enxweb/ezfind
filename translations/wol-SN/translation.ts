@@ -849,8 +849,8 @@
         <translation>Gis-gis bi jël na: %1 ms, jëfandikoo na </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Plugin gis-gis eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, ak Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Plugin gis-gis eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, ak Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

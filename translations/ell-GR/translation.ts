@@ -849,8 +849,8 @@
         <translation>Η αναζήτηση διήρκεσε: %1 ms, με χρήση </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Πρόσθετο αναζήτησης eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, με τεχνολογία Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Πρόσθετο αναζήτησης eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, με τεχνολογία Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>
