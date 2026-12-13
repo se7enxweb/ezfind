@@ -849,8 +849,8 @@
         <translation>די זוך האָט גענומען: %1 מס, מיט </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version זוך־צוגאַב &amp;copy; 1999-2014 eZ Systems AS, מיט Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version זוך־צוגאַב &amp;copy; 1999-2014 eZ Systems AS, מיט Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

@@ -849,8 +849,8 @@
         <translation>Yiylagol ɗaɓɓi: %1 msecs, e huutinde </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Ɓeydaari yiylagol eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, huuɓnaama e Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Ɓeydaari yiylagol eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, huuɓnaama e Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

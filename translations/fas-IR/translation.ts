@@ -849,8 +849,8 @@
         <translation>مدت جستجو: %1 میلی‌ثانیه، با استفاده از </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>پلاگین جستجوی eZ Find %version &amp;copy; 1999-2014 eZ Systems AS، مبتنی بر Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>پلاگین جستجوی eZ Find %version &amp;copy; 1999-2014 eZ Systems AS، مبتنی بر Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

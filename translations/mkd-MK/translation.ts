@@ -849,8 +849,8 @@
         <translation>Пребарувањето траеше: %1 мсек, користејќи </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Приклучок за пребарување eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, работи на Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Приклучок за пребарување eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, работи на Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

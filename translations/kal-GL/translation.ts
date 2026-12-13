@@ -849,8 +849,8 @@
         <translation>Ujarlerneq %1 msek sivisussuseqarpoq, atorneqartoq: </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version-imi ujarlernermut ilanngussaq &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 atorlugu</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version-imi ujarlernermut ilanngussaq &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion atorlugu</translation>
     </message>
 </context>
 <context>

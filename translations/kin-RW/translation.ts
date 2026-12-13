@@ -849,8 +849,8 @@
         <translation>Ishakisha ryatwaye: milisegonda %1, ukoresheje </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Igikoresho cy&apos;ishakisha cya eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, gikoreshwa na Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Igikoresho cy&apos;ishakisha cya eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, gikoreshwa na Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

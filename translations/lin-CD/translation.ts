@@ -849,8 +849,8 @@
         <translation>Boluki ezwaki: %1 ms, na kosalela </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Plugin ya boluki eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, na Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Plugin ya boluki eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, na Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

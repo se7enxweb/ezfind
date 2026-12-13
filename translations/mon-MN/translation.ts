@@ -849,8 +849,8 @@
         <translation>Хайлт %1 мс үргэлжилсэн, ашигласан: </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version хайлтын залгаас &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 дээр суурилсан</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version хайлтын залгаас &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion дээр суурилсан</translation>
     </message>
 </context>
 <context>

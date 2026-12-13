@@ -849,8 +849,8 @@
         <translation>I roa te rapu: %1 msecs, me te whakamahi i </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Pūmanawa rapu eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, e whakamahana ana e Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Pūmanawa rapu eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, e whakamahana ana e Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

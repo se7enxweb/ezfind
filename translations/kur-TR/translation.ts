@@ -849,8 +849,8 @@
         <translation>Lêgerînê %1 msecs kişand, bi bikaranîna </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Plugina lêgerînê ya eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, li ser bingeha Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Plugina lêgerînê ya eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, li ser bingeha Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

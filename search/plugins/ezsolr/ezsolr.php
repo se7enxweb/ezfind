@@ -1405,6 +1405,9 @@ class eZSolr implements ezpSearchEngine
     /**
      * Gets engine text
      *
+     * The Solr version is the one the configured Solr reports, else the one
+     * this extension ships (see solrVersion()), never a fixed number.
+     *
      * @return string engine text
      */
     static function engineText()
@@ -1412,10 +1415,92 @@ class eZSolr implements ezpSearchEngine
         $extensionInfo = ezpExtension::getInstance( 'ezfind' )->getInfo();
         return ezpI18n::tr(
             'ezfind',
-            'eZ Find %version search plugin &copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0',
+            'eZ Find %version search plugin &copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion',
             null,
-            array( '%version' => $extensionInfo['version'] )
+            array( '%version' => $extensionInfo['version'],
+                   '%solrversion' => self::solrVersion() )
         );
+    }
+
+    /**
+     * The version of Apache Solr behind this extension.
+     *
+     * Asks the configured Solr ([SolrBase] SearchServerURI, admin/info/system)
+     * once, with a short timeout, and keeps the answer for an hour in the cache
+     * directory, so a page showing the engine text does not wait on Solr each
+     * time. When Solr does not answer, the version shipped in java/solr/lib is
+     * used, and after that the one ezinfo.php names.
+     *
+     * @return string e.g. "4.10.1"
+     */
+    static function solrVersion()
+    {
+        static $version = null;
+        if ( $version !== null )
+            return $version;
+
+        $cacheFile = eZSys::cacheDirectory() . '/ezfind/solr-version.txt';
+        if ( is_file( $cacheFile ) && filemtime( $cacheFile ) > time() - 3600 )
+        {
+            $cached = trim( (string)@file_get_contents( $cacheFile ) );
+            if ( $cached !== '' )
+                return $version = $cached;
+        }
+
+        $version = self::runningSolrVersion();
+        if ( $version === null )
+            $version = self::shippedSolrVersion();
+
+        // written atomically (rename), so a copy left by another user is replaced, not kept for ever
+        eZFile::create( basename( $cacheFile ), dirname( $cacheFile ), $version, true );
+        return $version;
+    }
+
+    /**
+     * The version the configured Solr reports, or null when it does not answer.
+     *
+     * @return string|null
+     */
+    static function runningSolrVersion()
+    {
+        $solrBase = new eZSolrBase();
+        $uri = rtrim( (string)$solrBase->SearchServerURI, '/' );
+        if ( $uri === '' )
+            return null;
+        $context = stream_context_create( array( 'http' => array( 'timeout' => 2, 'ignore_errors' => true ) ) );
+        $body = @file_get_contents( $uri . '/admin/info/system?wt=json', false, $context );
+        if ( !is_string( $body ) || $body === '' )
+            return null;
+        $info = json_decode( $body, true );
+        if ( isset( $info['lucene']['solr-spec-version'] ) &&
+             preg_match( '/^\d+(\.\d+)+/', (string)$info['lucene']['solr-spec-version'], $m ) )
+            return $m[0];
+        return null;
+    }
+
+    /**
+     * The version of the Solr this extension ships: read from the names of the
+     * bundled Solr jars (java/solr/lib/*-solr-<version>.jar, lucene-*-<version>.jar),
+     * else from the third-party entry of ezinfo.php.
+     *
+     * @param string|null $extensionDir the ezfind directory, for tests
+     * @return string
+     */
+    static function shippedSolrVersion( $extensionDir = null )
+    {
+        if ( $extensionDir === null )
+            $extensionDir = eZExtension::baseDirectory() . '/ezfind';
+        foreach ( (array)glob( $extensionDir . '/java/solr/lib/*.jar' ) as $jar )
+        {
+            if ( preg_match( '/(?:-solr|^lucene-[a-z0-9-]+)-(\d+\.\d+\.\d+)\.jar$/', basename( $jar ), $m ) )
+                return $m[1];
+        }
+        if ( !class_exists( 'ezfindInfo', false ) && is_file( $extensionDir . '/ezinfo.php' ) )
+            include_once $extensionDir . '/ezinfo.php';
+        $info = class_exists( 'ezfindInfo', false ) ? ezfindInfo::info() : array();
+        if ( isset( $info['3rdparty_software']['Version'] ) )
+            return (string)$info['3rdparty_software']['Version'];
+        return '';
     }
 
     /**

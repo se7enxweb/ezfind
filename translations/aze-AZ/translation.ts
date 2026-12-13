@@ -849,8 +849,8 @@
         <translation>Axtarış %1 ms çəkdi, istifadə edilən: </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version axtarış plaginı &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 ilə işləyir</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version axtarış plaginı &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion ilə işləyir</translation>
     </message>
 </context>
 <context>

@@ -849,8 +849,8 @@
         <translation>A keresés időtartama: %1 ms, használt motor: </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version keresési beépülő modul &amp;copy; 1999-2014 eZ Systems AS, az Apache Solr 4.7.0 alapján</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version keresési beépülő modul &amp;copy; 1999-2014 eZ Systems AS, az Apache Solr %solrversion alapján</translation>
     </message>
 </context>
 <context>

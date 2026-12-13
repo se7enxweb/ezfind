@@ -849,8 +849,8 @@
         <translation>සෙවීමට ගත වූයේ: මිලිතත්පර %1, භාවිතා කළේ </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version සෙවුම් ප්ලගිනය &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 මඟින් බල ගැන්වේ</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version සෙවුම් ප්ලගිනය &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion මඟින් බල ගැන්වේ</translation>
     </message>
 </context>
 <context>

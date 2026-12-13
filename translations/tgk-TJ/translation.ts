@@ -849,8 +849,8 @@
         <translation>Ҷустуҷӯ %1 мс гирифт, бо истифодаи </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Плагини ҷустуҷӯи eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, бо қувваи Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Плагини ҷустуҷӯи eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, бо қувваи Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

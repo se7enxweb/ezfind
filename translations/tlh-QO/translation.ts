@@ -849,8 +849,8 @@
         <translation>nejghach poH: %1 ms, lo&apos;taHvIS: </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version nejmeH chelwI&apos; &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 lo&apos;taH</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version nejmeH chelwI&apos; &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion lo&apos;taH</translation>
     </message>
 </context>
 <context>

@@ -849,8 +849,8 @@
         <translation>החיפוש ארך: %1 אלפיות שנייה, באמצעות </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>תוסף החיפוש eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, מבוסס על Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>תוסף החיפוש eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, מבוסס על Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

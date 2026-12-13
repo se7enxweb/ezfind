@@ -849,8 +849,8 @@
         <translation>ရှာဖွေမှု ကြာချိန်: %1 မီလီစက္ကန့်၊ သုံးသည်မှာ </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version ရှာဖွေမှု plugin &amp;copy; 1999-2014 eZ Systems AS၊ Apache Solr 4.7.0 ဖြင့် အားဖြည့်သည်</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version ရှာဖွေမှု plugin &amp;copy; 1999-2014 eZ Systems AS၊ Apache Solr %solrversion ဖြင့် အားဖြည့်သည်</translation>
     </message>
 </context>
 <context>

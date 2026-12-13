@@ -849,8 +849,8 @@
         <translation>ምድላይ ወሰደ፡ %1 ሚሊ ሰከንድ፣ ብምጥቃም </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>ፕላጊን ምድላይ eZ Find %version &amp;copy; 1999-2014 eZ Systems AS፣ ብApache Solr 4.7.0 ዝሰርሕ</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>ፕላጊን ምድላይ eZ Find %version &amp;copy; 1999-2014 eZ Systems AS፣ ብApache Solr %solrversion ዝሰርሕ</translation>
     </message>
 </context>
 <context>

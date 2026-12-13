@@ -849,8 +849,8 @@
         <translation>Barbaachi %1 msec fudhate, kan fayyadame </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Dabalata barbaachaa eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 dhaan hojjetame</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Dabalata barbaachaa eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion dhaan hojjetame</translation>
     </message>
 </context>
 <context>

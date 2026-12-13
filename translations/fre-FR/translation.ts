@@ -850,8 +850,8 @@
         <translation>Le moteur de recherche n&apos;a pas pu exécuter cette recherche</translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Plugin de recherche eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, propulsé par Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Plugin de recherche eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, propulsé par Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

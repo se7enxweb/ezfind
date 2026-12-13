@@ -849,8 +849,8 @@
         <translation>Panggolekan butuh: %1 msec, nganggo </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>Plugin panggolekan eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, didhukung Apache Solr 4.7.0</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>Plugin panggolekan eZ Find %version &amp;copy; 1999-2014 eZ Systems AS, didhukung Apache Solr %solrversion</translation>
     </message>
 </context>
 <context>

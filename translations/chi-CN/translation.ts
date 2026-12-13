@@ -849,8 +849,8 @@
         <translation>搜索耗时：%1 毫秒，使用 </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version 搜索插件 &amp;copy; 1999-2014 eZ Systems AS，由 Apache Solr 4.7.0 提供支持</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version 搜索插件 &amp;copy; 1999-2014 eZ Systems AS，由 Apache Solr %solrversion 提供支持</translation>
     </message>
     <message>
         <source>eZ Find %version search plugin &amp;copy; 1999-2013 eZ Systems AS, powered by Apache Solr 3.6.1</source>

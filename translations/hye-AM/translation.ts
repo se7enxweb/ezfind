@@ -849,8 +849,8 @@
         <translation>Որոնումը տևեց՝ %1 մվրկ, օգտագործելով </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version որոնման պլագին &amp;copy; 1999-2014 eZ Systems AS, հիմնված է Apache Solr 4.7.0-ի վրա</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version որոնման պլագին &amp;copy; 1999-2014 eZ Systems AS, հիմնված է Apache Solr %solrversion-ի վրա</translation>
     </message>
 </context>
 <context>

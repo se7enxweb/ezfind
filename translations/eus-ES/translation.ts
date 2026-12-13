@@ -849,8 +849,8 @@
         <translation>Bilaketak %1 ms behar izan ditu, hau erabiliz: </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version bilaketa-plugina &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 erabiliz</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version bilaketa-plugina &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion erabiliz</translation>
     </message>
 </context>
 <context>

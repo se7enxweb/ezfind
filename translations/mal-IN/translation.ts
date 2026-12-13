@@ -849,8 +849,8 @@
         <translation>തിരയൽ എടുത്ത സമയം: %1 മില്ലിസെക്കൻഡ്, ഉപയോഗിച്ചത് </translation>
     </message>
     <message>
-        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr 4.7.0</source>
-        <translation>eZ Find %version തിരയൽ പ്ലഗിൻ &amp;copy; 1999-2014 eZ Systems AS, Apache Solr 4.7.0 അടിസ്ഥാനമാക്കിയത്</translation>
+        <source>eZ Find %version search plugin &amp;copy; 1999-2014 eZ Systems AS, powered by Apache Solr %solrversion</source>
+        <translation>eZ Find %version തിരയൽ പ്ലഗിൻ &amp;copy; 1999-2014 eZ Systems AS, Apache Solr %solrversion അടിസ്ഥാനമാക്കിയത്</translation>
     </message>
     <message>
         <source>eZ Find %version search plugin &amp;copy; 1999-2013 eZ Systems AS, powered by Apache Solr 3.6.1</source>
