@@ -1047,30 +1047,37 @@ class eZSolr implements ezpSearchEngine
             eZDebug::accumulatorStop( 'Search' );
             // An answer without 'response' is a query Solr refused (its error block, e.g. too many clauses):
             // Solr runs, so "Server not running" was wrong, and the answer was read as a result without hits.
-            // Solr's message goes to the debug log; visitors get the generic message, since Solr's text can
-            // carry internals (class names, field names, traces).
+            // Solr's message goes to the debug log and to 'error_detail' for tools; visitors get the generic
+            // 'error', since Solr's text can carry internals (class names, field names, traces).
+            $detail = self::searchError( $resultArray, $error );
             if ( is_array( $resultArray ) )
             {
                 $error = 'The search engine could not run this search';
-                eZDebug::writeError( self::searchError( $resultArray ), __METHOD__ );
+                eZDebug::writeError( $detail, __METHOD__ );
             }
             return array(
                 'SearchResult' => false,
                 'SearchCount' => 0,
                 'StopWordArray' => array(),
-                'SearchExtras' => new ezfSearchResultInfo( array( 'error' => ezpI18n::tr( 'ezfind', $error ) ) ) );
+                'SearchExtras' => new ezfSearchResultInfo( array( 'error' => ezpI18n::tr( 'ezfind', $error ), 'error_detail' => $detail ) ) );
         }
     }
 
     /**
      * The message of a Solr answer without 'response': error.msg, or for an
-     * internal failure the first line of error.trace.
+     * internal failure the first line of error.trace. Without an answer
+     * (false or null) the fallback is returned.
      *
-     * @param array $resultArray return value of rawSearch()
+     * @param mixed $resultArray return value of rawSearch() or rawSolrRequest()
+     * @param string $fallback
      * @return string
      */
-    public static function searchError( array $resultArray )
+    public static function searchError( $resultArray, $fallback = 'Server not running' )
     {
+        if ( !is_array( $resultArray ) )
+        {
+            return (string) $fallback;
+        }
         $error = isset( $resultArray['error'] ) && is_array( $resultArray['error'] ) ? $resultArray['error'] : array();
         if ( isset( $error['msg'] ) && trim( (string) $error['msg'] ) !== '' )
         {
@@ -1142,7 +1149,7 @@ class eZSolr implements ezpSearchEngine
             eZDebug::accumulatorStop( 'Engine time' );
         }
 
-        if ( $resultArray )
+        if ( is_array( $resultArray ) && isset( $resultArray['response']['numFound'] ) )
         {
             $searchCount = $resultArray[ 'response' ][ 'numFound' ];
             $objectRes = $this->buildResultObjects(
@@ -1161,11 +1168,19 @@ class eZSolr implements ezpSearchEngine
         }
         else
         {
+            // An answer without 'response' is a request Solr refused: it was read as a result before.
+            // Solr's message goes to the debug log and to 'error_detail' for tools, not to the visitor-facing 'error'.
+            $detail = self::searchError( $resultArray, $error );
+            if ( is_array( $resultArray ) )
+            {
+                $error = 'The search engine could not run this search';
+                eZDebug::writeError( $detail, __METHOD__ );
+            }
             return array(
                 'SearchResult' => false,
                 'SearchCount' => 0,
                 'StopWordArray' => array(),
-                'SearchExtras' => new ezfSearchResultInfo( array( 'error' => ezpI18n::tr( 'ezfind', $error ) ) ) );
+                'SearchExtras' => new ezfSearchResultInfo( array( 'error' => ezpI18n::tr( 'ezfind', $error ), 'error_detail' => $detail ) ) );
         }
     }
 

@@ -234,6 +234,20 @@ class ezfQueryTextTest extends PHPUnit\Framework\TestCase
         $this->assertSame( 'Solr error: too many clauses', eZSolr::searchError( array( 'error' => array( 'msg' => ' too many clauses ', 'code' => 400 ) ) ) );
         $this->assertSame( 'Solr error: java.lang.NullPointerException', eZSolr::searchError( array( 'error' => array( 'trace' => "java.lang.NullPointerException\n\tat somewhere" ) ) ) );
         $this->assertSame( 'Unexpected answer from Solr (no response)', eZSolr::searchError( array( 'responseHeader' => array() ) ) );
+        $this->assertSame( 'Server not running', eZSolr::searchError( false ), 'without an answer the fallback stays' );
+        $this->assertSame( 'Empty search is not allowed.', eZSolr::searchError( null, 'Empty search is not allowed.' ) );
+
+        $info = new ezfSearchResultInfo( array( 'error' => 'The search engine could not run this search', 'error_detail' => 'Solr error: x' ) );
+        $this->assertSame( 'The search engine could not run this search', $info->attribute( 'error' ) );
+        $this->assertTrue( $info->hasAttribute( 'error_detail' ) );
+        $this->assertSame( 'Solr error: x', $info->attribute( 'error_detail' ) );
+
+        $src = file_get_contents( __DIR__ . '/../../search/plugins/ezsolr/ezsolr.php' );
+        foreach ( array( 'function search(', 'function moreLikeThis(' ) as $method )
+        {
+            $body = substr( $src, strpos( $src, $method ), 9000 );
+            $this->assertStringContainsString( "'error' => ezpI18n::tr( 'ezfind', \$error ), 'error_detail' => \$detail", $body, $method );
+        }
 
         $info = new ezfSearchResultInfo( array( 'text_shortened' => true ) );
         $this->assertTrue( $info->hasAttribute( 'text_shortened' ) );

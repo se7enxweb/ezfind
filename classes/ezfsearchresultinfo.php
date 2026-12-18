@@ -54,6 +54,9 @@ class ezfSearchResultInfo
                       'engine',
                       'hasError',
                       'error',
+                      // the engine's own message (Solr error.msg) for tools and logs; never shown to
+                      // site visitors, templates keep using 'error'
+                      'error_detail',
                       'responseHeader',
                       'spellcheck',
                       // spellcheck_collation is part of spellcheck suggestions,
@@ -96,6 +99,14 @@ class ezfSearchResultInfo
                 if ( !empty( $this->ResultArray['error'] ) )
                 {
                     return $this->ResultArray['error'];
+                }
+            } break;
+
+            case 'error_detail':
+            {
+                if ( !empty( $this->ResultArray['error_detail'] ) )
+                {
+                    return $this->ResultArray['error_detail'];
                 }
             } break;
 
