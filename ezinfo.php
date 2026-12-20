@@ -10,7 +10,7 @@ class ezfindInfo
     {
         return array(
             'Name'      => '<a href="https://github.com/se7enxweb/exp_find">exp_find: Solr search for Exponential (eZ Find LS)</a>',
-            'Version'   => "3.0.21",
+            'Version'   => "3.0.22",
             'Official status'   => "Supported",
             'Copyright' => 'Copyright (C) 1998 - 2026 Exponential Foundation and 7x. All rights reserved. Copyright &copy; 1999-2014 eZ Systems AS',
             'License'   => "GNU General Public License v2.0 (or any later version)",

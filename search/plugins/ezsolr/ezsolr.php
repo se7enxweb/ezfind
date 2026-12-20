@@ -1015,7 +1015,15 @@ class eZSolr implements ezpSearchEngine
             $textShortened = $queryBuilder->SearchTextShortened;
             if ( !$shardQueryPart == null )
             {
-                $queryParams = array_merge( $shardQueryPart, $queryParams );
+                // the language cores and the shards a DistributedSearch names are all asked
+                if ( isset( $queryParams['shards'] ) )
+                {
+                    $queryParams['shards'] = $shardQueryPart['shards'] . ',' . $queryParams['shards'];
+                }
+                else
+                {
+                    $queryParams = array_merge( $shardQueryPart, $queryParams );
+                }
             }
             eZDebug::accumulatorStop( 'Query build' );
             eZDebugSetting::writeDebug( 'extension-ezfind-query', $queryParams, 'Final query parameters sent to Solr backend' );
@@ -1185,52 +1193,104 @@ class eZSolr implements ezpSearchEngine
     }
 
     /**
-     * Initialise / rebuild the Spell checker
-     * not needed in current implementation with an index based spell checker
-     * and autorebuilds upon commits
+     * Rebuilds the spell checker dictionary of every core.
      *
-     * @package unfinished
-     * @return array Solr result set.
+     * The bundled solrconfig.xml has no "spellchecker" request handler: the
+     * spellcheck search component is attached to the default handler, so the
+     * build goes through it (spellcheck.build=true). The default dictionary is
+     * a DirectSolrSpellChecker, which reads the index and needs no build; the
+     * call matters for dictionaries that do (file based, index based).
+     *
+     * @param string|false $dictionary Dictionary name, default [SpellCheck] DefaultDictionary
+     * @return bool true when every core answered
      */
-    function initSpellChecker()
+    function initSpellChecker( $dictionary = false )
     {
+        $params = self::spellCheckParams( 'solr', $dictionary === false ? $this->defaultSpellCheckDictionary() : $dictionary );
+        $params['spellcheck.build'] = 'true';
 
-        if ( $this->UseMultiLanguageCores == true )
+        $success = true;
+        foreach ( $this->spellCheckCores() as $core )
         {
-            foreach ( $SolrLanguageShards as $shard )
-            {
-                $shard->rawSearch( array( 'q' => 'solr', 'qt' => 'spellchecker', 'wt' => 'php', 'cmd' => 'rebuild' ) );
-                //@TODO: process individual results, implement an ezfind error class or reuse ezp ones
-                return true;
-            }
+            $result = $core->rawSearch( $params );
+            if ( !is_array( $result ) || isset( $result['error'] ) )
+                $success = false;
         }
-        else
-        {
-            $return = $this->Solr->rawSearch( array( 'q' => 'solr', 'qt' => 'spellchecker', 'wt' => 'php', 'cmd' => 'rebuild' ) );
-        }
-
-
+        return $success;
     }
 
     /**
-     * Experimental: search independent spell check
-     * use spellcheck option in search for spellchecking search results
+     * Spell checks a string, independent of a search.
      *
-     * @package unfinished
-     * @return array Solr result set.
-     * @todo: configure different spell check handlers and handle multicore configs (need a parameter for it)
+     * Asks the spellcheck component of the default request handler for
+     * suggestions, without returning any document (rows=0). Use the SpellCheck
+     * search parameter instead to spell check the text of a search.
      *
+     * @param string $string Text to check
+     * @param bool $onlyMorePopular Only suggest words more frequent in the index than the one given
+     * @param int $suggestionCount Suggestions per word
+     * @param float $accuracy Minimum accuracy of a suggestion, 0 to 1
+     * @param string|false $dictionary Dictionary name, default [SpellCheck] DefaultDictionary
+     * @param string|false $languageCode With multi language cores: the core of this language, default the first one
+     * @return array|false Solr result set, the suggestions under ['spellcheck']['suggestions']
      */
-    function spellCheck ( $string, $onlyMorePopular = false, $suggestionCount = 1, $accuracy = 0.5 )
+    function spellCheck ( $string, $onlyMorePopular = false, $suggestionCount = 1, $accuracy = 0.5, $dictionary = false, $languageCode = false )
     {
-        if ( !$this->UseMultiLanguageCores )
-        {
-            $onlyMorePopularString = $onlyMorePopular ? 'true' : 'false';
-            return $this->Solr->rawSearch( array( 'q' => $string, 'qt' => 'spellchecker',
-                                 'suggestionCount' => $suggestionCount, 'wt' => 'php',
-                                 'accuracy' => $accuracy, 'onlyMorePopular' => $onlyMorePopularString ) );
-        }
+        $cores = $this->spellCheckCores();
+        if ( $languageCode !== false && isset( $cores[$languageCode] ) )
+            $core = $cores[$languageCode];
+        else
+            $core = reset( $cores );
+        if ( !$core )
+            return false;
 
+        return $core->rawSearch( self::spellCheckParams(
+            $string,
+            $dictionary === false ? $this->defaultSpellCheckDictionary() : $dictionary,
+            $onlyMorePopular, $suggestionCount, $accuracy ) );
+    }
+
+    /**
+     * The request parameters of a spell check on the default request handler.
+     *
+     * Never names a request handler (qt): the bundled configuration has the
+     * spellcheck component on the default one only.
+     *
+     * @return array
+     */
+    static function spellCheckParams( $string, $dictionary = 'default', $onlyMorePopular = false, $suggestionCount = 1, $accuracy = 0.5 )
+    {
+        return array( 'q' => $string,
+                      'rows' => 0,
+                      'spellcheck' => 'true',
+                      'spellcheck.q' => $string,
+                      'spellcheck.dictionary' => $dictionary,
+                      'spellcheck.count' => (int)$suggestionCount,
+                      'spellcheck.accuracy' => (float)$accuracy,
+                      'spellcheck.onlyMorePopular' => $onlyMorePopular ? 'true' : 'false',
+                      'spellcheck.extendedResults' => 'true',
+                      'spellcheck.collate' => 'true' );
+    }
+
+    /**
+     * The cores a spell check goes to: one per language with multi language cores, else the single one.
+     *
+     * @return eZSolrBase[]
+     */
+    protected function spellCheckCores()
+    {
+        if ( $this->UseMultiLanguageCores == true )
+            return is_array( $this->SolrLanguageShards ) ? $this->SolrLanguageShards : array();
+        return $this->Solr ? array( $this->Solr ) : array();
+    }
+
+    /**
+     * @return string [SpellCheck] DefaultDictionary, else "default"
+     */
+    protected function defaultSpellCheckDictionary()
+    {
+        $ini = eZINI::instance( 'ezfind.ini' );
+        return $ini->hasVariable( 'SpellCheck', 'DefaultDictionary' ) ? $ini->variable( 'SpellCheck', 'DefaultDictionary' ) : 'default';
     }
 
     /**

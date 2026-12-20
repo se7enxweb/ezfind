@@ -319,29 +319,13 @@ class ezfSearchResultInfo
                     return false;
                 }
             } break;
+            // Solr returns both inside facet_counts, next to facet_queries and facet_fields
             case 'facet_dates':
-            {
-                if ( isset( $this->ResultArray['facet_dates'] ) )
-                {
-                    return $this->ResultArray['facet_dates'];
-                }
-                else
-                {
-                    return false;
-                }
-            } break;
-
             case 'facet_ranges':
             {
-                if ( isset( $this->ResultArray['facet_counts']['facet_ranges'] ) )
-                {
-                    return $this->ResultArray['facet_counts']['facet_ranges'];
-                }
-                else
-                {
-                    return false;
-                }
+                return $this->facetCountsPart( $attr );
             } break;
+
             case 'clusters':
             {
                 if ( isset( $this->ResultArray['clusters'] ) )
@@ -375,6 +359,21 @@ class ezfSearchResultInfo
             } break;
         }
         return null;
+    }
+
+    /**
+     * A part of the facet_counts section of the Solr answer (facet_dates, facet_ranges ...), false when it has none.
+     *
+     * @param string $part
+     * @return array|false
+     */
+    protected function facetCountsPart( $part )
+    {
+        if ( isset( $this->ResultArray['facet_counts'][$part] ) )
+        {
+            return $this->ResultArray['facet_counts'][$part];
+        }
+        return false;
     }
 
     /**

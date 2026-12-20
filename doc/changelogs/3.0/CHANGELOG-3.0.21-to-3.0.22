@@ -1,0 +1,27 @@
+Changes from 3.0.21 to 3.0.22 (2026-12-20)
+============================
+
+Upgrade note: search highlights are now escaped by Solr (hl.encoder=html). A site template that washes the highlight
+itself ($node.highlight|wash, or a wash of the same value elsewhere) shows the escaped text twice, with visible &lt;
+and &amp;: drop that |wash. The shipped templates print the highlight as it is and need nothing.
+
+- Fixed: eZSolr::initSpellChecker() and spellCheck() asked Solr for a "spellchecker" request handler, which the
+  bundled solrconfig.xml does not have (Solr 4.10.1 answered 400). Both now use the spellcheck component of the
+  default handler; initSpellChecker() also no longer reads an undefined variable with multi language cores and
+  returns whether every core answered.
+- Fixed: The facet_dates attribute of a search result was always false: it read a top-level key, and Solr returns
+  facet_dates inside facet_counts, as facet_ranges.
+- Fixed: Search highlights carried the indexed text unescaped into templates that print $node.highlight as it is
+  (ezfind_line.tpl, node/view/search.tpl). Solr now escapes the snippets (hl.encoder=html, new setting
+  [HighLighting] Encoder); only SimplePre and SimplePost are markup. A template that washed the highlight itself
+  now shows it escaped twice: drop the |wash there.
+- Fixed: The HighLightParams of a search were read but never sent. Its hl and hl.* entries now override the
+  [HighLighting] settings.
+- Fixed: A DistributedSearch never reached its shards: the shards parameter was built and left out of the request.
+  It is sent now, added to the language cores when both are used; a shard name solr.ini does not know is left out
+  with a warning.
+- Updated: ezfind.ini [SearchHandler] MaxBooleanClauses is 10240 by default (was 1024), the limit of the bundled Solr
+  4.10.1's solrconfig.xml, so long searches keep all their words. A site on its own Solr 9 or later, whose solr.xml
+  allows 1024 out of the box, sets MaxBooleanClauses=1024 in an override or raises that Solr's limit.
+- Updated: Version 3.0.22 in ezinfo.php and extension.xml.
+- Added: tests/classes/ezfSolrRequestParametersTest.php pins the spell check, facet, highlight and shard parameters.

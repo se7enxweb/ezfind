@@ -101,6 +101,7 @@ class ezfeZPSolrQueryBuilder
      *                                  ),
      *        'ForceElevation' => false,
      *        'EnableElevation' => true
+     *        'HighLightParams' => array( 'hl.fragsize' => 100, 'hl.snippets' => 2 ), overrides [HighLighting] in ezfind.ini
      *        'DistributedSearch" => array ( 'shards', array( 'shard1', 'shard2' , ... )
      *                                        'searchfields', array ( 'myfield1, 'myfield2', ... )
      *                                        'returnfields', array ( 'myfield1, 'myfield2', ... )
@@ -170,18 +171,13 @@ class ezfeZPSolrQueryBuilder
         // @since ezfind 2.2
         $extraFieldsToSearch = array();
         $extraFieldsToReturn = array();
-        $shardURLs = array();
         $iniShards = $solrIni->variable( 'SolrBase' , 'Shards' );
         $shardQuery = NULL;
         $shardFilterQuery = array();
 
         if ( isset( $distributedSearch['shards'] ) )
         {
-            foreach ( $distributedSearch['shards'] as $shard )
-            {
-                $shardURLs[] = $iniShards[$shard];
-            }
-            $shardQuery = implode( ',', $shardURLs );
+            $shardQuery = self::shardQuery( (array)$distributedSearch['shards'], is_array( $iniShards ) ? $iniShards : array() );
         }
         if ( isset( $distributedSearch['searchfields'] ) )
         {
@@ -514,15 +510,9 @@ class ezfeZPSolrQueryBuilder
                 'version' => '2.2',
                 'fl' => $fieldsToReturnString,
                 'fq' => $filterQuery,
-                'hl' => $eZFindIni->variable( 'HighLighting', 'Enabled' ),
-                'hl.fl' => implode( ' ', $highLightFields ),
-                'hl.snippets' => $eZFindIni->variable( 'HighLighting', 'SnippetsPerField' ),
-                'hl.fragsize' => $eZFindIni->variable( 'HighLighting', 'FragmentSize' ),
-                'hl.requireFieldMatch' => $eZFindIni->variable( 'HighLighting', 'RequireFieldMatch' ),
-                'hl.simple.pre' => $eZFindIni->variable( 'HighLighting', 'SimplePre' ),
-                'hl.simple.post' => $eZFindIni->variable( 'HighLighting', 'SimplePost' ),
                 'wt' => 'php'
             ),
+            self::highlightParamList( $eZFindIni, $highLightFields, $highlightParams ),
             $facetQueryParamList,
             $spellCheckParamList,
             $boostFunctionsParamList,
@@ -530,6 +520,12 @@ class ezfeZPSolrQueryBuilder
             $searchResultClusterParamList
         );
 
+
+        // distributed search: the cores to ask (Solr's shards parameter)
+        if ( $shardQuery !== null )
+        {
+            $queryParams['shards'] = $shardQuery;
+        }
 
         if( isset( $extendedAttributeFilter['id'] ) && isset( $extendedAttributeFilter['params'] ) )
         {
@@ -551,6 +547,79 @@ class ezfeZPSolrQueryBuilder
         }
 
         return $queryParams;
+    }
+
+    /**
+     * The shards parameter of a distributed search: the URIs [SolrBase] Shards in solr.ini gives the names.
+     *
+     * A name solr.ini does not know is left out with a warning, rather than sent as an empty shard.
+     *
+     * @param array $shardNames Names from DistributedSearch['shards']
+     * @param array $iniShards solr.ini [SolrBase] Shards, name => URI
+     * @return string|null Comma separated URIs, null when none is known
+     */
+    public static function shardQuery( array $shardNames, array $iniShards )
+    {
+        $shardURLs = array();
+        foreach ( $shardNames as $shard )
+        {
+            if ( isset( $iniShards[$shard] ) && $iniShards[$shard] !== '' )
+            {
+                $shardURLs[] = $iniShards[$shard];
+            }
+            else
+            {
+                eZDebug::writeWarning( 'DistributedSearch: no shard "' . $shard . '" in solr.ini [SolrBase] Shards, left out', __METHOD__ );
+            }
+        }
+        return $shardURLs ? implode( ',', $shardURLs ) : null;
+    }
+
+    /**
+     * The highlighting parameters of a search: [HighLighting] in ezfind.ini, then the HighLightParams of the search.
+     *
+     * The snippets are HTML-escaped by Solr (hl.encoder=html, [HighLighting] Encoder) and only the SimplePre and
+     * SimplePost markers are left as markup, so a template can print $node.highlight without |wash. A HighLightParams
+     * entry overrides the setting of the same name; only hl and hl.* keys are taken.
+     *
+     * @param eZINI $eZFindIni ezfind.ini
+     * @param array $highLightFields Fields to highlight (hl.fl)
+     * @param array $highlightParams HighLightParams of the search, e.g. array( 'hl.fragsize' => 100 )
+     * @return array
+     */
+    public static function highlightParamList( $eZFindIni, array $highLightFields, $highlightParams = array() )
+    {
+        $paramList = array(
+            'hl' => $eZFindIni->variable( 'HighLighting', 'Enabled' ),
+            'hl.fl' => implode( ' ', $highLightFields ),
+            'hl.snippets' => $eZFindIni->variable( 'HighLighting', 'SnippetsPerField' ),
+            'hl.fragsize' => $eZFindIni->variable( 'HighLighting', 'FragmentSize' ),
+            'hl.requireFieldMatch' => $eZFindIni->variable( 'HighLighting', 'RequireFieldMatch' ),
+            'hl.simple.pre' => $eZFindIni->variable( 'HighLighting', 'SimplePre' ),
+            'hl.simple.post' => $eZFindIni->variable( 'HighLighting', 'SimplePost' ) );
+
+        $encoder = $eZFindIni->hasVariable( 'HighLighting', 'Encoder' ) ? trim( $eZFindIni->variable( 'HighLighting', 'Encoder' ) ) : 'html';
+        if ( $encoder !== '' )
+        {
+            $paramList['hl.encoder'] = $encoder;
+        }
+
+        if ( is_array( $highlightParams ) )
+        {
+            foreach ( $highlightParams as $name => $value )
+            {
+                if ( is_string( $name ) && ( $name === 'hl' || strpos( $name, 'hl.' ) === 0 ) )
+                {
+                    $paramList[$name] = $value;
+                }
+                else
+                {
+                    eZDebug::writeWarning( 'HighLightParams: ignored "' . $name . '", only hl and hl.* parameters are taken', __METHOD__ );
+                }
+            }
+        }
+
+        return $paramList;
     }
 
     /**
