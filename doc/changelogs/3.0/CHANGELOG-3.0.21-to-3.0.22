@@ -1,5 +1,9 @@
-Changes from 3.0.21 to 3.0.22 (unreleased)
+Changes from 3.0.21 to 3.0.22 (2026-12-20)
 ============================
+
+Upgrade note: search highlights are now escaped by Solr (hl.encoder=html). A site template that washes the highlight
+itself ($node.highlight|wash, or a wash of the same value elsewhere) shows the escaped text twice, with visible &lt;
+and &amp;: drop that |wash. The shipped templates print the highlight as it is and need nothing.
 
 - Fixed: eZSolr::initSpellChecker() and spellCheck() asked Solr for a "spellchecker" request handler, which the
   bundled solrconfig.xml does not have (Solr 4.10.1 answered 400). Both now use the spellcheck component of the
@@ -16,6 +20,8 @@ Changes from 3.0.21 to 3.0.22 (unreleased)
 - Fixed: A DistributedSearch never reached its shards: the shards parameter was built and left out of the request.
   It is sent now, added to the language cores when both are used; a shard name solr.ini does not know is left out
   with a warning.
-- Updated: ezfind.ini explains MaxBooleanClauses=1024 next to the bundled solrconfig.xml's 10240: 1024 is what every
-  supported Solr accepts; with the bundled Solr 4.10.1 it can be raised to 10240.
+- Updated: ezfind.ini [SearchHandler] MaxBooleanClauses is 10240 by default (was 1024), the limit of the bundled Solr
+  4.10.1's solrconfig.xml, so long searches keep all their words. A site on its own Solr 9 or later, whose solr.xml
+  allows 1024 out of the box, sets MaxBooleanClauses=1024 in an override or raises that Solr's limit.
+- Updated: Version 3.0.22 in ezinfo.php and extension.xml.
 - Added: tests/classes/ezfSolrRequestParametersTest.php pins the spell check, facet, highlight and shard parameters.
