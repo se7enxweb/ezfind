@@ -1,0 +1,95 @@
+name: Solr integration
+
+# A throwaway Exponential installation (the kernel's main branch, SQLite) with this
+# checkout installed through Composer as se7enxweb/exp_find, the bundled Solr 4.10.1
+# running on Java 8, and tests/integration/run.sh: indexing, searching through
+# content/search and fetch( ezfind, search ), facets, filters, more like this, the
+# admin's eZ Find tab, and no deprecation or error from the extension in the logs.
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  integration:
+    name: Solr integration (PHP ${{ matrix.php }})
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        php: ['7.4', '8.0', '8.3', '8.5', '8.6']
+    env:
+      ADMIN_PASSWORD: ci-${{ github.run_id }}-Exp9
+      SOLR_URL: http://127.0.0.1:8983/solr/ezp-default
+    steps:
+      - name: Check out the extension
+        uses: actions/checkout@v4
+        with:
+          path: exp_find
+
+      - name: Check out the Exponential kernel (main)
+        uses: actions/checkout@v4
+        with:
+          repository: se7enxweb/exponential
+          ref: main
+          path: site
+
+      - uses: shivammathur/setup-php@v2
+        with:
+          php-version: ${{ matrix.php }}
+          extensions: curl, sqlite3, pdo_sqlite, gd, intl, mbstring, xsl, zip
+          ini-values: memory_limit=1G, error_reporting=-1, date.timezone=UTC
+          tools: composer
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '8'
+
+      # On PHP 7.4 the kernel's one-command installer (bin/php/install.php) runs on PHP 8.3,
+      # as the kernel's main branch does not finish an installation on 7.4. Composer still
+      # resolves the packages on 7.4, and indexing, searching and the web checks run on 7.4.
+      - name: PHP 8.3 for the installer (PHP 7.4 only)
+        if: matrix.php == '7.4'
+        uses: shivammathur/setup-php@v2
+        with:
+          php-version: '8.3'
+          extensions: curl, sqlite3, pdo_sqlite, gd, intl, mbstring, xsl, zip
+          ini-values: memory_limit=1G, error_reporting=-1, date.timezone=UTC
+          tools: composer
+
+      - name: Install Exponential with se7enxweb/exp_find
+        env:
+          COMPOSER_PHP: ${{ matrix.php == '7.4' && '/usr/bin/php7.4' || '' }}
+        run: bash exp_find/tests/integration/setup-site.sh site exp_find
+
+      - name: Start the bundled Solr (extension/ezfind/java)
+        working-directory: site/extension/ezfind/java
+        run: |
+          nohup java -Dezfind -jar start.jar > "$RUNNER_TEMP/solr.log" 2>&1 &
+          for i in $(seq 1 60); do
+            if curl -sf "$SOLR_URL/admin/ping" > /dev/null; then echo "Solr is up after ${i}s"; exit 0; fi
+            sleep 1
+          done
+          echo "::error::Solr did not answer within 60 seconds"
+          tail -50 "$RUNNER_TEMP/solr.log"
+          exit 1
+
+      - name: Integration test
+        env:
+          PHP: ${{ matrix.php == '7.4' && '/usr/bin/php7.4' || 'php' }}
+        run: |
+          "$PHP" -v | head -1
+          bash exp_find/tests/integration/run.sh site
+
+      - name: Logs on failure
+        if: failure()
+        run: |
+          tail -100 "$RUNNER_TEMP/solr.log" || true
+          tail -100 site/var/log/*.log site/var/*/log/*.log 2>/dev/null || true

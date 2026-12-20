@@ -1,34 +1,45 @@
-# eZ Find LS
+# exp_find
 
-eZ Find LS replaces the built-in database search of Exponential with
-[Apache Solr](https://solr.apache.org/). It is for site owners and developers who
-want search results ranked by relevance, the search words highlighted in the
-results, facets ("narrow by content type, author, date ..."), spelling
-suggestions, suggestions while typing, and the ability to pin chosen content to
-the top of the results for a search phrase ("elevation").
+exp_find is the Apache Solr search engine for Exponential. It replaces the built-in
+database search of an installation with [Apache Solr](https://solr.apache.org/):
+results ranked by relevance, the search words highlighted in the results, facets
+("narrow by content type, author, date ..."), spelling suggestions, suggestions
+while typing, and the ability to pin chosen content to the top of the results for
+a search phrase ("elevation").
 
-It is a search engine plugin: once it is active, the normal `content/search`
-page, the admin search box and `fetch( content, search )` all go through Solr,
-and the extension adds a richer `fetch( ezfind, search )` for templates.
+exp_find is the continuation of eZ Find. It is a search engine plugin: once a site
+enables it, the normal `content/search` page, the admin search box and
+`fetch( content, search )` all go through Solr, and the extension adds a richer
+`fetch( ezfind, search )` for templates.
 
-- Package: [`se7enxweb/ezfind`](https://packagist.org/packages/se7enxweb/ezfind)
-- Source and issues: <https://github.com/se7enxweb/ezfind>
+- Package: [`se7enxweb/exp_find`](https://packagist.org/packages/se7enxweb/exp_find)
+- Source and issues: <https://github.com/se7enxweb/exp_find> (formerly
+  `se7enxweb/ezfind`; the old address redirects here)
 - License: GNU General Public License v2.0 (or any later version), see [LICENSE](LICENSE)
+
+**Package names.** The Composer package `se7enxweb/exp_find` replaces
+`se7enxweb/ezfind`, `se7enxweb/ezfind-ls` and `ezsystems/ezfind-ls`. The extension
+itself keeps its directory name, `extension/ezfind`, its module `ezfind`, its
+settings files and its fetch functions, so existing sites, templates and
+overrides work unchanged.
 
 ## Contents
 
 - [What you get](#what-you-get)
-- [Requirements](#requirements)
+- [Requirements and supported versions](#requirements-and-supported-versions)
 - [Installation](#installation)
+- [Enabling exp_find on a site](#enabling-exp_find-on-a-site)
+- [Solr](#solr)
+- [Indexing](#indexing)
 - [Configuration](#configuration)
 - [Usage](#usage)
 - [Permissions](#permissions)
 - [Cron jobs and command line scripts](#cron-jobs-and-command-line-scripts)
 - [Upgrading](#upgrading)
-- [Known limits](#known-limits)
 - [Troubleshooting](#troubleshooting)
+- [Tests](#tests)
 - [Contributing](#contributing)
-- [License and credits](#license-and-credits)
+- [Copyright and license](#copyright-and-license)
 
 ## What you get
 
@@ -43,7 +54,7 @@ and the extension adds a richer `fetch( ezfind, search )` for templates.
   search page (ezwebin, ezdemo) and the ezflow search block. The list is an
   accessible combobox (keyboard and screen readers), in plain JavaScript.
   With Exponential 6.0.15 or later the administration's header search and search
-  page are the kernel's, with eZ Find as their engine (see
+  page are the kernel's, with exp_find as their engine (see
   [The admin search](#the-admin-search)).
 - **Elevation**: an admin tab, *eZ Find*, where an editor pins an object to the
   top of the results for a search phrase, per language.
@@ -57,37 +68,51 @@ and the extension adds a richer `fetch( ezfind, search )` for templates.
   service scripts for Debian, RHEL and Gentoo (`bin/scripts`).
 - Translations of the interface in many languages (`translations/`).
 
-## Requirements
+## Requirements and supported versions
 
-- Exponential 6.x
-- PHP 8.0 or later with the **curl** extension
-- The ezjscore extension (part of Exponential), for the suggestions
-- Java to run the bundled Solr (`java/start.jar`), or your own Solr server using
-  the configuration in `java/solr/ezp-default/conf`
-- One database table, `ezfind_elevate_configuration` (installation step 3)
+| | Supported | Tested in CI |
+| --- | --- | --- |
+| Exponential | 6.x (6.0.14 and the main branch) | the kernel's main branch, on SQLite |
+| PHP | 7.4 and 8.0 to 8.7, with the **curl** extension | `php -l` on 7.4, 8.0, 8.1, 8.2, 8.3, 8.4, 8.5 and 8.6; the Solr integration test on 7.4, 8.0, 8.3, 8.5 and 8.6 |
+| Apache Solr | 4.10.1, bundled in `java/` | the bundled 4.10.1 |
+| Java (for the bundled Solr) | Java 8 | Temurin 8 |
+
+- The ezjscore extension (part of Exponential) answers the suggestions.
+- exp_find adds one database table, `ezfind_elevate_configuration`
+  ([Enabling, step 2](#enabling-exp_find-on-a-site)).
+- The bundled schema includes the fields of the eztags extension
+  (`ezf_df_tags`, `ezf_df_tag_ids`), so content with tags is indexed.
+- A Solr server of your own runs the configuration and schema in
+  `java/solr/ezp-default/conf`, which are written for Solr 4.x (the bundled
+  version).
 
 ## Installation
 
-### With Composer
-
-From the root of your Exponential installation:
+Exponential requires `se7enxweb/exp_find`, so every installation made with
+Composer already has it in `extension/ezfind`. To add it to a project by hand, run
+from the root of the installation:
 
 ```bash
-composer require se7enxweb/ezfind
+composer require se7enxweb/exp_find
 ```
 
-The Exponential legacy installer puts the extension in `extension/ezfind`.
-Continue with step 2 below.
+The Exponential legacy installer (`se7enxweb/exponential-legacy-installer`) puts
+the extension in `extension/ezfind`.
 
-### By hand
+**Installed is not enabled.** The extension stays inactive until a site lists it
+in `ActiveExtensions[]`. Until then the installation keeps the built-in database
+search (`site.ini [SearchSettings] SearchEngine=eZSearchEngine`), nothing is sent to
+Solr, and the kernel's `settings/solr.ini` keeps `[SolrSettings] Enabled=false`.
 
-1. Download a release from <https://github.com/se7enxweb/ezfind/releases> and
-   unpack it so that the files are in `extension/ezfind/`
-   (`extension/ezfind/ezinfo.php` must exist).
+Without Composer, download a release from
+<https://github.com/se7enxweb/exp_find/releases> and unpack it so that the files
+are in `extension/ezfind/` (`extension/ezfind/ezinfo.php` must exist).
 
-2. Activate the extension in `settings/override/site.ini.append.php`. eZ Find
-   must come **before** ezwebin, ezdemo and ezflow, so that its search templates
-   are used:
+## Enabling exp_find on a site
+
+1. Activate the extension in `settings/override/site.ini.append.php`. exp_find
+   comes **before** ezwebin, ezdemo and ezflow, so that its search templates are
+   used:
 
    ```ini
    [ExtensionSettings]
@@ -96,10 +121,13 @@ Continue with step 2 below.
    ActiveExtensions[]=ezwebin
    ```
 
-   The extension's own `site.ini.append.php` switches the search engine to Solr
+   Enable it in `ActiveExtensions[]` rather than in one siteaccess's
+   `ActiveAccessExtensions[]`: publishing in the administration and the command
+   line scripts must use the same search engine as the site. The extension's own
+   `settings/site.ini.append.php` switches the search engine to Solr
    (`[SearchSettings] SearchEngine=ezsolr`).
 
-3. Create the table, with the schema file for any supported database:
+2. Create the table, with the schema file for any supported database:
 
    ```bash
    php bin/php/ezsqlinsertschema.php --type=mysql --user=<user> --password=<password> \
@@ -112,6 +140,14 @@ Continue with step 2 below.
    mysql -u <user> -p <database> < extension/ezfind/sql/mysql/schema.sql
    ```
 
+3. Point exp_find at Solr, in `settings/override/solr.ini.append.php`, if Solr
+   does not run at the default address:
+
+   ```ini
+   [SolrBase]
+   SearchServerURI=http://localhost:8983/solr/ezp-default
+   ```
+
 4. Regenerate the autoload array and clear the caches:
 
    ```bash
@@ -119,26 +155,64 @@ Continue with step 2 below.
    php bin/php/ezcache.php --clear-all
    ```
 
-5. Start Solr. For a small site the bundled server is enough:
+5. Start Solr ([Solr](#solr)) and index the content ([Indexing](#indexing)).
 
-   ```bash
-   cd extension/ezfind/java
-   java -Dezfind -jar start.jar
-   ```
+To turn exp_find off again, remove `ActiveExtensions[]=ezfind` and clear the
+caches; the site goes back to the built-in search (run
+`php bin/php/updatesearchindex.php --clean` to rebuild that index).
 
-   The user running Java needs write access to `extension/ezfind/java/solr/` and
-   `extension/ezfind/java/logs/`. To run it as a service, follow the comments in
-   `bin/scripts/<debian|rhel|gentoo>/solr`. Larger sites give Java more memory,
-   for example `java -server -Xmx1500m -Xms1500m -Dezfind -jar start.jar`.
+## Solr
 
-6. Index the existing content:
+### The bundled Solr
 
-   ```bash
-   php extension/ezfind/bin/php/updatesearchindexsolr.php -s <admin siteaccess> --clean
-   ```
+For a small or medium site the bundled Solr 4.10.1 is enough. It needs Java 8:
 
-More detail, including Solr's index directory, is in [doc/INSTALL.md](doc/INSTALL.md);
-a setup with one core per language is in [doc/multicore-HOWTO.txt](doc/multicore-HOWTO.txt).
+```bash
+cd extension/ezfind/java
+java -Dezfind -jar start.jar
+```
+
+It listens on port 8983 and serves the core `ezp-default`
+(`http://localhost:8983/solr/ezp-default`, the default `SearchServerURI`). The
+user running Java needs write access to `extension/ezfind/java/solr/` (the index
+is in `java/solr/ezp-default/data`) and `extension/ezfind/java/logs/`. Larger
+sites give Java more memory, for example
+`java -server -Xmx1500m -Xms1500m -Dezfind -jar start.jar`. The `-Dezfind` option
+only marks the process, so it is easy to find in a process list.
+
+The kernel's `exp:solr` command starts and stops it for you. Enable it in
+`settings/override/solr.ini.append.php`:
+
+```ini
+[SolrSettings]
+Enabled=true
+```
+
+With `Url` and `BinaryPath` empty, `exp:solr start` runs
+`extension/ezfind/java/start.jar`; `exp:solr status`, `ping`, `stop` and
+`restart` do what they say. To run Solr as a system service instead, follow the
+comments in `bin/scripts/<debian|rhel|gentoo>/solr`.
+
+### A Solr server of your own
+
+Create a core from `java/solr/ezp-default/conf` (schema, `solrconfig.xml`,
+stop words, synonyms, elevation) and set `[SolrBase] SearchServerURI` to that
+core. That configuration is written for Solr 4.x. A setup with one core per
+language is described in [doc/multicore-HOWTO.txt](doc/multicore-HOWTO.txt).
+
+## Indexing
+
+Build the index once after enabling exp_find, and again after a change to the
+Solr configuration or the indexing settings:
+
+```bash
+php extension/ezfind/bin/php/updatesearchindexsolr.php -s <admin siteaccess> --clean
+```
+
+`--clean` first removes this installation's documents from the index;
+`--conc=<n>` runs several processes in parallel. After that, publishing,
+moving, hiding and removing content update the index as they happen (or through
+the `indexcontent` cron job with `site.ini [SearchSettings] DelayedIndexing=enabled`).
 
 ## Configuration
 
@@ -149,7 +223,7 @@ Do not edit the files in `extension/ezfind/settings`; put your changes in
 
 ```ini
 [SolrBase]
-# The Solr core eZ Find talks to
+# The Solr core exp_find talks to
 SearchServerURI=http://localhost:8983/solr/ezp-default
 ConnectionTimeout=10
 # Raise it for large indexes (long commits and optimizes)
@@ -215,7 +289,7 @@ CommitWithin=5000
 
 ### The admin tab
 
-The extension adds an **eZ Find** tab to the administration's top menu. In the
+The extension adds an **eZ Find** tab (the tab keeps that label) to the administration's top menu. In the
 admin4 design it shows a search icon (`Icon=search` in `[Topmenu_ezfind]` of
 `settings/menu.ini.append.php`). The tab opens **Elevation** (`ezfind/elevate`):
 
@@ -241,25 +315,25 @@ Exponential version:
 
 | Exponential | Header search | Search page (`content/search`) |
 | --- | --- | --- |
-| 6.0.15 or later | The kernel's: suggestions for content, PDF pages, users, classes and administration pages while typing | The kernel's `content/search_page.tpl`: a filter bar with eZ Find's facets, sorting and the former advanced search, searching with `fetch( ezfind, search )` |
-| Earlier versions | eZ Find's: word suggestions from Solr (`ezfind::autocomplete`) | eZ Find's page with facets |
+| 6.0.15 or later | The kernel's: suggestions for content, PDF pages, users, classes and administration pages while typing | The kernel's `content/search_page.tpl`: a filter bar with exp_find's facets, sorting and the former advanced search, searching with `fetch( ezfind, search )` |
+| Earlier versions | exp_find's: word suggestions from Solr (`ezfind::autocomplete`) | exp_find's page with facets |
 
-eZ Find recognises the newer kernel by `[SearchSuggestSettings]` in
+exp_find recognizes the newer kernel by `[SearchSuggestSettings]` in
 `admininterface.ini`. Its two templates for the design admin,
 `design/admin/templates/page_search.tpl` and `design/admin/templates/content/search.tpl`,
 are read before the kernel's of the same name, so each one hands over to the
-kernel's file when that section exists and keeps eZ Find's own markup otherwise.
+kernel's file when that section exists and keeps exp_find's own markup otherwise.
 This covers every administration design built on the design admin:
 
-- **admin and admin2**: eZ Find's templates are read, and hand over.
+- **admin and admin2**: exp_find's templates are read, and hand over.
 - **admin3, admin4, admin4l and the designs built on them**: the kernel's
   `page_search.tpl` and `content/search.tpl` of those designs are read before
-  design admin's, so eZ Find's templates are not used at all.
+  design admin's, so exp_find's templates are not used at all.
 
 Turning the suggestions off (`[SearchSuggestSettings] Enabled=false`) leaves the
-kernel's plain search field; it does not bring eZ Find's back. eZ Find stays the
+kernel's plain search field; it does not bring exp_find's back. exp_find stays the
 search engine either way (`site.ini [SearchSettings] SearchEngine=ezsolr`), and
-the site's search box and search page (ezwebin, ezdemo, ezflow) keep eZ Find's
+the site's search box and search page (ezwebin, ezdemo, ezflow) keep exp_find's
 suggestions on every version.
 
 ### Searching from a template
@@ -379,54 +453,106 @@ php extension/ezfind/bin/php/ezsolroptimize.php -s <admin siteaccess>
 
 ## Upgrading
 
-1. Replace `extension/ezfind` with the new release (`composer update se7enxweb/ezfind`,
-   or unpack the archive over it).
-2. Read the release notes on <https://github.com/se7enxweb/ezfind/releases> and
-   the changelogs in [doc/changelogs](doc/changelogs); older upgrade steps are in
-   [doc/upgrading](doc/upgrading).
+### From se7enxweb/ezfind or ezsystems/ezfind-ls
+
+`se7enxweb/exp_find` replaces the older package names. Exponential 6 requires it,
+so a `composer update` of the kernel brings it in on its own. Where a project
+names the old package itself, switch the name:
+
+```bash
+composer remove --no-update se7enxweb/ezfind
+composer require se7enxweb/exp_find
+```
+
+Nothing else changes: the extension stays in `extension/ezfind` with the same
+settings, templates, module and table, and the Solr index can be kept. Clear the
+caches afterwards (`php bin/php/ezcache.php --clear-all`).
+
+### From one release to the next
+
+1. `composer update se7enxweb/exp_find` (or unpack the new release over
+   `extension/ezfind`).
+2. Read the release notes on <https://github.com/se7enxweb/exp_find/releases> and
+   the changelogs in [doc/changelogs](doc/changelogs); upgrade steps of older
+   versions are in [doc/upgrading](doc/upgrading).
 3. If the Solr configuration in `java/solr/ezp-default/conf` changed, copy it to
-   your Solr core, restart Solr and re-index.
-4. Regenerate the autoloads and clear the caches (installation step 4).
-
-## Known limits
-
-- The bundled Solr is version 4.10.1. If you run your own Solr server, give it
-  the schema and configuration from `java/solr/ezp-default/conf`.
-- Every word of a search is one Solr clause per searched field. The query is
-  shortened to stay within `MaxBooleanClauses`, and `SearchExtras.text_shortened`
-  says when that happened.
-- Suggestions add load to Solr; enable `AutoComplete` only where they are used.
+   your Solr core, restart Solr and rebuild the index.
+4. Regenerate the autoloads and clear the caches
+   ([Enabling, step 4](#enabling-exp_find-on-a-site)).
 
 ## Troubleshooting
 
 - **No results at all**: check that Solr answers at `SearchServerURI`
   (`curl http://localhost:8983/solr/ezp-default/admin/ping`) and that the index
   was built (`updatesearchindexsolr.php`).
+- **The site still uses the built-in search**: `ezfind` is not in
+  `ActiveExtensions[]`, or the INI cache is stale
+  (`php bin/php/ezcache.php --clear-tag=ini`).
 - **New content is not found**: with `DisableDirectCommits=true` something else
   has to commit (`CommitWithin`, Solr's `autoCommit`, or `ezsolrcommit.php`); with
   delayed indexing the `indexcontent` cron job has to run.
-- **The old search page is shown**: eZ Find must come before ezwebin, ezdemo and
+- **The old search page is shown**: exp_find must come before ezwebin, ezdemo and
   ezflow in `ActiveExtensions[]`; clear the template override cache afterwards
   (`php bin/php/ezcache.php --clear-id=template-override`).
 - **"Call to undefined function curl_init()"**: install the PHP curl extension.
+- **The bundled Solr does not start**: it needs Java 8 and write access to
+  `java/solr` and `java/logs`; its log is in `java/logs`. Port 8983 must be free.
 - **No suggestions in the search box**: set `[AutoCompleteSettings] AutoComplete=enabled`
   for the siteaccess and check that ezjscore is active.
 
+## Tests
+
+Every push and pull request runs:
+
+- **Exponential CI** and **CI**: `php -l` on every PHP file on PHP 7.4 and 8.0 to 8.6,
+  `composer validate`, and the agreement of the version in `ezinfo.php`,
+  `extension.xml` and `composer.json`.
+- **Solr integration** (`.github/workflows/integration.yml`): a throwaway
+  Exponential installation (the kernel's main branch, SQLite) with this checkout
+  installed through Composer as `se7enxweb/exp_find`, the bundled Solr 4.10.1 on
+  Java 8, and [tests/integration/run.sh](tests/integration/run.sh). It checks
+  that the package lands in `extension/ezfind` and stays inactive until enabled,
+  indexes the installation, finds new content through `content/search` and
+  `fetch( ezfind, search )` with facets and filters, runs more-like-this, checks
+  that removed content leaves the index, opens the site's and the
+  administration's search and the *eZ Find* tab, and fails on any deprecation,
+  warning or error of the extension in the logs. It runs on PHP 7.4, 8.0, 8.3, 8.5
+  and 8.6. On PHP 7.4 the kernel's installer runs on PHP 8.3, and indexing,
+  searching and the web checks run on 7.4.
+
+To run the integration test on your own machine, with Solr already running:
+
+```bash
+git clone https://github.com/se7enxweb/exponential.git site
+ADMIN_PASSWORD='<a password of 10 or more characters>' \
+SOLR_URL=http://127.0.0.1:8983/solr/ezp-default \
+    bash tests/integration/setup-site.sh site .
+ADMIN_PASSWORD='<the same password>' bash tests/integration/run.sh site
+```
+
 ## Contributing
 
-Bug reports and pull requests are welcome at <https://github.com/se7enxweb/ezfind>.
+Bug reports and pull requests are welcome at <https://github.com/se7enxweb/exp_find>.
 Please state the Exponential, PHP and Solr versions and how to reproduce the
 problem.
 
-## License and credits
+## Copyright and license
 
-eZ Find is licensed under the GNU General Public License v2.0 (or any later
-version), see [LICENSE](LICENSE). The bundled Apache Solr is licensed under the
-Apache License, Version 2.0.
+Copyright (C) 1998 - 2026 Exponential Foundation and 7x. All rights reserved.
+Copyright (C) 1999 - 2014 eZ Systems AS. All rights reserved.
 
-eZ Find was created by eZ Systems AS for eZ Publish, whose legacy line its
-creator later discontinued, together with contributors from the eZ Community
-(see [CREDITS.txt](CREDITS.txt)). 7x and the Exponential Foundation maintain it
-for Exponential.
+exp_find is free software: you can redistribute it and/or modify it under the
+terms of the GNU General Public License as published by the Free Software
+Foundation, either version 2 of the License, or (at your option) any later
+version. It is distributed in the hope that it will be useful, but WITHOUT ANY
+WARRANTY; without even the implied warranty of MERCHANTABILITY or FITNESS FOR A
+PARTICULAR PURPOSE. See the GNU General Public License in [LICENSE](LICENSE) for
+more details.
+
+The bundled Apache Solr is licensed under the Apache License, Version 2.0.
+
+eZ Find was created by eZ Systems AS for eZ Publish, together with contributors
+from the eZ Community (see [CREDITS.txt](CREDITS.txt)). 7x and the Exponential
+Foundation develop it as exp_find for Exponential.
 
 **Official status:** Officially Supported for Exponential 6.

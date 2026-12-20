@@ -9,12 +9,12 @@ class ezfindInfo
     public static function info()
     {
         return array(
-            'Name'      => '<a href="https://github.com/se7enxweb/ezfind">eZ Find LS : Solr search for Exponential</a>',
-            'Version'   => "3.0.20",
+            'Name'      => '<a href="https://github.com/se7enxweb/exp_find">exp_find: Solr search for Exponential (eZ Find LS)</a>',
+            'Version'   => "3.0.21",
             'Official status'   => "Supported",
-            'Copyright' => 'Copyright (C) 1998 - 2026 Exponential Foundation and 7x; All rights reserved. Copyright &copy; 1999-2014 eZ Systems AS',
+            'Copyright' => 'Copyright (C) 1998 - 2026 Exponential Foundation and 7x. All rights reserved. Copyright &copy; 1999-2014 eZ Systems AS',
             'License'   => "GNU General Public License v2.0 (or any later version)",
-            'Info_url'  => 'https://github.com/se7enxweb/ezfind',
+            'Info_url'  => 'https://github.com/se7enxweb/exp_find',
             '3rdparty_software' => array(
                 'name'      => 'Apache Solr',
                 'Version'   => '4.10.1',

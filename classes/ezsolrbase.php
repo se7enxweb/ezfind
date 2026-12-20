@@ -515,7 +515,13 @@ class eZSolrBase
             $data = curl_exec( $ch );
             $errNo = curl_errno( $ch );
             $err = curl_error( $ch );
-            curl_close( $ch );
+            // Since PHP 8.0 the handle is an object that is freed with its last reference, and
+            // PHP 8.5 deprecates curl_close(); it is only needed for the resource of PHP 7.4
+            if ( PHP_VERSION_ID < 80000 )
+            {
+                curl_close( $ch );
+            }
+            unset( $ch );
             if  ( $errNo )
             {
                 throw new ezfSolrException( __METHOD__ . ' - curl error: ' . $err, $errNo );

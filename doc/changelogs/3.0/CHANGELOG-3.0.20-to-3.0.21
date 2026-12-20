@@ -1,0 +1,30 @@
+Changes from 3.0.20 to 3.0.21 (2026-12-20)
+============================
+
+- Renamed: The Composer package is now se7enxweb/exp_find, named after its repository, se7enxweb/exp_find
+  (formerly se7enxweb/ezfind). It replaces se7enxweb/ezfind, se7enxweb/ezfind-ls and ezsystems/ezfind-ls. The
+  extension keeps its directory, extension/ezfind, and its module, settings, templates and table.
+- Updated: Exponential 6 requires se7enxweb/exp_find. It stays inactive until a site lists ezfind in
+  ActiveExtensions[]; until then the installation keeps the built-in search.
+- Updated: The bundled Solr schema (java/solr/ezp-default/conf/schema.xml) has the fields of the eztags extension,
+  ezf_df_tags and ezf_df_tag_ids. Solr refused every object with a tags attribute ("unknown field 'ezf_df_tag_ids'"),
+  so those objects were missing from the index; the integration test found 80 such objects in a new installation.
+- Updated: Solr dates are written with gmdate() instead of gmstrftime(), which PHP 8.1 deprecates; the indexed
+  values are the same.
+- Updated: The connection to Solr calls curl_close() only on PHP 7.4; PHP 8.5 deprecates it, and since PHP 8.0 the
+  handle is freed with its last reference. Every request to Solr raised the deprecation on PHP 8.5 and 8.6.
+- Updated: PHP 7.4 to 8.7 (composer.json "php": "^7.4 || ^8.0"); php -l in CI on 7.4 and 8.0 to 8.6.
+- Updated: Solr's own message for a refused search or More Like This reaches tools as error_detail, never site
+  visitors (pull request #22 by Ekkehard Dörre).
+- Updated: admin4 action icons on the remaining buttons (pull request #20 by Ekkehard Dörre).
+- Added: Solr integration test in CI: a throwaway Exponential installation with the package installed through
+  Composer, the bundled Solr 4.10.1 on Java 8, indexing, content/search, fetch( ezfind, search ) with facets and
+  filters, More Like This, the administration's eZ Find tab, and no deprecation or error of the extension in the
+  logs, on PHP 7.4, 8.0, 8.3, 8.5 and 8.6.
+- Updated: The README and doc/INSTALL.md describe exp_find: installation with composer require se7enxweb/exp_find,
+  enabling it on a site, the supported PHP, Solr and Java versions, the bundled Solr and exp:solr, indexing,
+  upgrading from the older package names, troubleshooting and the tests.
+
+Upgrading: composer update (a project that names se7enxweb/ezfind itself switches to se7enxweb/exp_find), then
+clear the caches. Copy java/solr/ezp-default/conf/schema.xml to your Solr core (the bundled Solr has it already),
+restart Solr and rebuild the index (updatesearchindexsolr.php --clean), so that content with tags is indexed.
