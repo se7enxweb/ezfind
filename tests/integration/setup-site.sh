@@ -11,7 +11,8 @@
 # table and the Solr URL of SOLR_URL (default http://127.0.0.1:8983/solr/ezp-default).
 #
 # Environment: ADMIN_PASSWORD (the administrator's password, required),
-#              SOLR_URL (optional), PHP (the PHP binary, default php).
+#              SOLR_URL (optional), PHP (the PHP binary, default php),
+#              COMPOSER_PHP (optional: the PHP that runs Composer, when it is another one).
 set -euo pipefail
 
 site=$(cd "$1" && pwd)
@@ -28,7 +29,9 @@ composer config --no-interaction repositories.exp_find \
     "{\"type\": \"path\", \"url\": \"$ext\", \"options\": {\"symlink\": false}}"
 composer require --no-interaction --no-update 'se7enxweb/exp_find:*@dev'
 for attempt in 1 2 3; do
-    COMPOSER_ROOT_VERSION=dev-main composer update --no-dev --prefer-dist \
+    # COMPOSER_PHP: the PHP that runs Composer, so it resolves the packages for that version
+    COMPOSER_ROOT_VERSION=dev-main ${COMPOSER_PHP:+"$COMPOSER_PHP"} \
+        $( [ -n "${COMPOSER_PHP:-}" ] && command -v composer || echo composer ) update --no-dev --prefer-dist \
         --no-progress --no-interaction && break
     [ "$attempt" = 3 ] && exit 1
     echo "composer update failed (attempt $attempt of 3), retrying"
