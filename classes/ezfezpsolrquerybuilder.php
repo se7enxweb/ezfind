@@ -101,6 +101,7 @@ class ezfeZPSolrQueryBuilder
      *                                  ),
      *        'ForceElevation' => false,
      *        'EnableElevation' => true
+     *        'HighLightParams' => array( 'hl.fragsize' => 100, 'hl.snippets' => 2 ), overrides [HighLighting] in ezfind.ini
      *        'DistributedSearch" => array ( 'shards', array( 'shard1', 'shard2' , ... )
      *                                        'searchfields', array ( 'myfield1, 'myfield2', ... )
      *                                        'returnfields', array ( 'myfield1, 'myfield2', ... )
@@ -509,15 +510,9 @@ class ezfeZPSolrQueryBuilder
                 'version' => '2.2',
                 'fl' => $fieldsToReturnString,
                 'fq' => $filterQuery,
-                'hl' => $eZFindIni->variable( 'HighLighting', 'Enabled' ),
-                'hl.fl' => implode( ' ', $highLightFields ),
-                'hl.snippets' => $eZFindIni->variable( 'HighLighting', 'SnippetsPerField' ),
-                'hl.fragsize' => $eZFindIni->variable( 'HighLighting', 'FragmentSize' ),
-                'hl.requireFieldMatch' => $eZFindIni->variable( 'HighLighting', 'RequireFieldMatch' ),
-                'hl.simple.pre' => $eZFindIni->variable( 'HighLighting', 'SimplePre' ),
-                'hl.simple.post' => $eZFindIni->variable( 'HighLighting', 'SimplePost' ),
                 'wt' => 'php'
             ),
+            self::highlightParamList( $eZFindIni, $highLightFields, $highlightParams ),
             $facetQueryParamList,
             $spellCheckParamList,
             $boostFunctionsParamList,
@@ -578,6 +573,53 @@ class ezfeZPSolrQueryBuilder
             }
         }
         return $shardURLs ? implode( ',', $shardURLs ) : null;
+    }
+
+    /**
+     * The highlighting parameters of a search: [HighLighting] in ezfind.ini, then the HighLightParams of the search.
+     *
+     * The snippets are HTML-escaped by Solr (hl.encoder=html, [HighLighting] Encoder) and only the SimplePre and
+     * SimplePost markers are left as markup, so a template can print $node.highlight without |wash. A HighLightParams
+     * entry overrides the setting of the same name; only hl and hl.* keys are taken.
+     *
+     * @param eZINI $eZFindIni ezfind.ini
+     * @param array $highLightFields Fields to highlight (hl.fl)
+     * @param array $highlightParams HighLightParams of the search, e.g. array( 'hl.fragsize' => 100 )
+     * @return array
+     */
+    public static function highlightParamList( $eZFindIni, array $highLightFields, $highlightParams = array() )
+    {
+        $paramList = array(
+            'hl' => $eZFindIni->variable( 'HighLighting', 'Enabled' ),
+            'hl.fl' => implode( ' ', $highLightFields ),
+            'hl.snippets' => $eZFindIni->variable( 'HighLighting', 'SnippetsPerField' ),
+            'hl.fragsize' => $eZFindIni->variable( 'HighLighting', 'FragmentSize' ),
+            'hl.requireFieldMatch' => $eZFindIni->variable( 'HighLighting', 'RequireFieldMatch' ),
+            'hl.simple.pre' => $eZFindIni->variable( 'HighLighting', 'SimplePre' ),
+            'hl.simple.post' => $eZFindIni->variable( 'HighLighting', 'SimplePost' ) );
+
+        $encoder = $eZFindIni->hasVariable( 'HighLighting', 'Encoder' ) ? trim( $eZFindIni->variable( 'HighLighting', 'Encoder' ) ) : 'html';
+        if ( $encoder !== '' )
+        {
+            $paramList['hl.encoder'] = $encoder;
+        }
+
+        if ( is_array( $highlightParams ) )
+        {
+            foreach ( $highlightParams as $name => $value )
+            {
+                if ( is_string( $name ) && ( $name === 'hl' || strpos( $name, 'hl.' ) === 0 ) )
+                {
+                    $paramList[$name] = $value;
+                }
+                else
+                {
+                    eZDebug::writeWarning( 'HighLightParams: ignored "' . $name . '", only hl and hl.* parameters are taken', __METHOD__ );
+                }
+            }
+        }
+
+        return $paramList;
     }
 
     /**
