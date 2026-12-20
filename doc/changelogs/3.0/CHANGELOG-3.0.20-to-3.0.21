@@ -6,6 +6,9 @@ Changes from 3.0.20 to 3.0.21 (2026-12-20)
   extension keeps its directory, extension/ezfind, and its module, settings, templates and table.
 - Updated: Exponential 6 requires se7enxweb/exp_find. It stays inactive until a site lists ezfind in
   ActiveExtensions[]; until then the installation keeps the built-in search.
+- Updated: The bundled Solr schema (java/solr/ezp-default/conf/schema.xml) has the fields of the eztags extension,
+  ezf_df_tags and ezf_df_tag_ids. Solr refused every object with a tags attribute ("unknown field 'ezf_df_tag_ids'"),
+  so those objects were missing from the index; the integration test found 80 such objects in a new installation.
 - Updated: Solr dates are written with gmdate() instead of gmstrftime(), which PHP 8.1 deprecates; the indexed
   values are the same.
 - Updated: PHP 7.4 to 8.7 (composer.json "php": "^7.4 || ^8.0"); php -l in CI on 7.4 and 8.0 to 8.6.
@@ -21,4 +24,5 @@ Changes from 3.0.20 to 3.0.21 (2026-12-20)
   upgrading from the older package names, troubleshooting and the tests.
 
 Upgrading: composer update (a project that names se7enxweb/ezfind itself switches to se7enxweb/exp_find), then
-clear the caches. The Solr configuration and the index are unchanged.
+clear the caches. Copy java/solr/ezp-default/conf/schema.xml to your Solr core (the bundled Solr has it already),
+restart Solr and rebuild the index (updatesearchindexsolr.php --clean), so that content with tags is indexed.

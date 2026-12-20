@@ -80,6 +80,8 @@ overrides work unchanged.
 - The ezjscore extension (part of Exponential) answers the suggestions.
 - exp_find adds one database table, `ezfind_elevate_configuration`
   ([Enabling, step 2](#enabling-exp_find-on-a-site)).
+- The bundled schema includes the fields of the eztags extension
+  (`ezf_df_tags`, `ezf_df_tag_ids`), so content with tags is indexed.
 - A Solr server of your own runs the configuration and schema in
   `java/solr/ezp-default/conf`, which are written for Solr 4.x (the bundled
   version).
@@ -515,7 +517,8 @@ Every push and pull request runs:
   that removed content leaves the index, opens the site's and the
   administration's search and the *eZ Find* tab, and fails on any deprecation,
   warning or error of the extension in the logs. It runs on PHP 7.4, 8.0, 8.3, 8.5
-  and 8.6.
+  and 8.6. On PHP 7.4 the kernel's installer runs on PHP 8.3, and indexing,
+  searching and the web checks run on 7.4.
 
 To run the integration test on your own machine, with Solr already running:
 
