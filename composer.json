@@ -32,7 +32,7 @@
     },
     "minimum-stability": "dev",
     "require": {
-        "php": "^8.0",
+        "php": "^7.4 || ^8.0",
         "ext-curl": "*",
         "se7enxweb/exponential-legacy-installer": "^2.2.6",
         "se7enxweb/exponential": ">=6.0.0 || dev-main"
