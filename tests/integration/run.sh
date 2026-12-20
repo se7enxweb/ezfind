@@ -40,6 +40,12 @@ if EXPFIND_WEB_WORD="$word" "$php" -d error_reporting=-1 bin/php/ezexec.php -s a
     pass "search_checks.php"
 else
     failed "search_checks.php"
+    # The kernel's handler prints only "An unexpected error has occurred" on the command
+    # line; the exception itself is in the error log
+    for log in $(find var -name 'error.log' 2>/dev/null); do
+        echo "== $log"
+        tail -15 "$log"
+    done
 fi
 
 echo "== Web: PHP's built-in server on 127.0.0.1:$port"
