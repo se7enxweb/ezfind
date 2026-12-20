@@ -1,0 +1,95 @@
+#!/usr/bin/env bash
+# Integration test of exp_find on an installation built by setup-site.sh, with Solr
+# running at the URL that script wrote into settings/override/solr.ini.append.php.
+#
+#   tests/integration/run.sh <site dir>
+#
+# 1. indexes the whole installation (bin/php/updatesearchindexsolr.php --clean)
+# 2. search_checks.php: publish, find through eZSearch and fetch( ezfind, search ),
+#    facets, filters, more like this, removal
+# 3. the web: content/search of the site and of the administration, the admin's
+#    eZ Find tab (ezfind/elevate), through PHP's built-in web server
+# 4. no PHP deprecation, warning or error from the extension in the logs
+#
+# Environment: ADMIN_PASSWORD (required), PHP (default php), WEB_PORT (default 8000).
+set -uo pipefail
+
+site=$(cd "$1" && pwd)
+php=${PHP:-php}
+port=${WEB_PORT:-8000}
+: "${ADMIN_PASSWORD:?ADMIN_PASSWORD must be set}"
+cd "$site"
+fail=0
+pass() { echo "PASS: $*"; }
+failed() { echo "FAIL: $*"; fail=$((fail + 1)); }
+
+echo "== Index"
+if "$php" -d error_reporting=-1 extension/ezfind/bin/php/updatesearchindexsolr.php -s admin --clean; then
+    pass "updatesearchindexsolr.php indexed the installation"
+else
+    failed "updatesearchindexsolr.php exited with $?"
+fi
+
+echo "== Search checks"
+word="expfindweb$(date +%s)"
+if EXPFIND_WEB_WORD="$word" "$php" -d error_reporting=-1 bin/php/ezexec.php -s admin \
+        extension/ezfind/tests/integration/search_checks.php; then
+    pass "search_checks.php"
+else
+    failed "search_checks.php"
+fi
+
+echo "== Web: PHP's built-in server on 127.0.0.1:$port"
+"$php" -d error_reporting=-1 -S "127.0.0.1:$port" index.php > var/log/expfind-web.log 2>&1 &
+server=$!
+trap 'kill $server 2>/dev/null' EXIT
+for _ in $(seq 1 30); do
+    curl -s -o /dev/null "http://127.0.0.1:$port/" && break
+    sleep 1
+done
+
+page=$(curl -s -w '\n%{http_code}' "http://127.0.0.1:$port/index.php/site/content/search?SearchText=$word")
+code=${page##*$'\n'}
+if [ "$code" = 200 ] && grep -q "Web $word" <<<"$page"; then
+    pass "the site's content/search lists \"Web $word\""
+else
+    failed "the site's content/search ($code) does not list \"Web $word\""
+fi
+
+jar=$(mktemp)
+curl -s -o /dev/null -c "$jar" -b "$jar" "http://127.0.0.1:$port/index.php/admin/user/login"
+curl -s -o /dev/null -c "$jar" -b "$jar" --data-urlencode "Login=admin" \
+    --data-urlencode "Password=$ADMIN_PASSWORD" --data-urlencode "LoginButton=Login" \
+    "http://127.0.0.1:$port/index.php/admin/user/login"
+
+page=$(curl -s -w '\n%{http_code}' -b "$jar" "http://127.0.0.1:$port/index.php/admin/ezfind/elevate")
+code=${page##*$'\n'}
+if [ "$code" = 200 ] && grep -q 'name="ezfind-elevate-searchquery"\|ezfind-elevate\|ezfind/elevate' <<<"$page" \
+        && ! grep -q 'name="LoginButton"' <<<"$page"; then
+    pass "the admin's eZ Find tab (ezfind/elevate) opens for the administrator"
+else
+    failed "the admin's eZ Find tab (ezfind/elevate) answered $code"
+fi
+
+page=$(curl -s -w '\n%{http_code}' -b "$jar" "http://127.0.0.1:$port/index.php/admin/content/search?SearchText=$word")
+code=${page##*$'\n'}
+if [ "$code" = 200 ] && grep -q "Web $word" <<<"$page"; then
+    pass "the admin's content/search lists \"Web $word\""
+else
+    failed "the admin's content/search ($code) does not list \"Web $word\""
+fi
+rm -f "$jar"
+
+echo "== Logs: nothing from the extension"
+problems=$(grep -rhiE 'deprecated|warning|fatal|error|notice' var/log var/*/log 2>/dev/null \
+    | grep -i 'ezfind\|ezsolr\|ezfsolr\|ezfind/' | sort | uniq -c | sort -rn | head -20)
+if [ -z "$problems" ]; then
+    pass "no deprecation, warning or error from the extension in var/log"
+else
+    failed "the extension wrote to the logs:"
+    echo "$problems"
+fi
+
+echo
+[ "$fail" = 0 ] && echo "PASS: exp_find integration test" || echo "FAIL: $fail check(s) of the exp_find integration test"
+exit "$fail"
