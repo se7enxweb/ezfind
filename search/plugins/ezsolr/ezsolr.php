@@ -1015,7 +1015,15 @@ class eZSolr implements ezpSearchEngine
             $textShortened = $queryBuilder->SearchTextShortened;
             if ( !$shardQueryPart == null )
             {
-                $queryParams = array_merge( $shardQueryPart, $queryParams );
+                // the language cores and the shards a DistributedSearch names are all asked
+                if ( isset( $queryParams['shards'] ) )
+                {
+                    $queryParams['shards'] = $shardQueryPart['shards'] . ',' . $queryParams['shards'];
+                }
+                else
+                {
+                    $queryParams = array_merge( $shardQueryPart, $queryParams );
+                }
             }
             eZDebug::accumulatorStop( 'Query build' );
             eZDebugSetting::writeDebug( 'extension-ezfind-query', $queryParams, 'Final query parameters sent to Solr backend' );

@@ -170,18 +170,13 @@ class ezfeZPSolrQueryBuilder
         // @since ezfind 2.2
         $extraFieldsToSearch = array();
         $extraFieldsToReturn = array();
-        $shardURLs = array();
         $iniShards = $solrIni->variable( 'SolrBase' , 'Shards' );
         $shardQuery = NULL;
         $shardFilterQuery = array();
 
         if ( isset( $distributedSearch['shards'] ) )
         {
-            foreach ( $distributedSearch['shards'] as $shard )
-            {
-                $shardURLs[] = $iniShards[$shard];
-            }
-            $shardQuery = implode( ',', $shardURLs );
+            $shardQuery = self::shardQuery( (array)$distributedSearch['shards'], is_array( $iniShards ) ? $iniShards : array() );
         }
         if ( isset( $distributedSearch['searchfields'] ) )
         {
@@ -531,6 +526,12 @@ class ezfeZPSolrQueryBuilder
         );
 
 
+        // distributed search: the cores to ask (Solr's shards parameter)
+        if ( $shardQuery !== null )
+        {
+            $queryParams['shards'] = $shardQuery;
+        }
+
         if( isset( $extendedAttributeFilter['id'] ) && isset( $extendedAttributeFilter['params'] ) )
         {
             //single filter
@@ -551,6 +552,32 @@ class ezfeZPSolrQueryBuilder
         }
 
         return $queryParams;
+    }
+
+    /**
+     * The shards parameter of a distributed search: the URIs [SolrBase] Shards in solr.ini gives the names.
+     *
+     * A name solr.ini does not know is left out with a warning, rather than sent as an empty shard.
+     *
+     * @param array $shardNames Names from DistributedSearch['shards']
+     * @param array $iniShards solr.ini [SolrBase] Shards, name => URI
+     * @return string|null Comma separated URIs, null when none is known
+     */
+    public static function shardQuery( array $shardNames, array $iniShards )
+    {
+        $shardURLs = array();
+        foreach ( $shardNames as $shard )
+        {
+            if ( isset( $iniShards[$shard] ) && $iniShards[$shard] !== '' )
+            {
+                $shardURLs[] = $iniShards[$shard];
+            }
+            else
+            {
+                eZDebug::writeWarning( 'DistributedSearch: no shard "' . $shard . '" in solr.ini [SolrBase] Shards, left out', __METHOD__ );
+            }
+        }
+        return $shardURLs ? implode( ',', $shardURLs ) : null;
     }
 
     /**
