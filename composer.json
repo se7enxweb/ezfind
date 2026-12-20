@@ -1,11 +1,11 @@
 {
     "name": "se7enxweb/exp_find",
-    "description": "exp_find: Apache Solr search for Exponential, the continuation of eZ Find, with relevance ranking, highlighting, facets, spell checking, search suggestions, elevation and more-like-this.",
+    "description": "Exponential Find (exp_find): Apache Solr search for Exponential, with relevance ranking, highlighting, facets, spell checking, search suggestions, elevation and more-like-this.",
     "type": "exponential-extension",
     "keywords": [
         "exponential",
+        "exponential-find",
         "exp_find",
-        "ezfind",
         "extension",
         "search",
         "solr",
