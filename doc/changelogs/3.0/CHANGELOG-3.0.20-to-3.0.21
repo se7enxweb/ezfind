@@ -11,6 +11,8 @@ Changes from 3.0.20 to 3.0.21 (2026-12-20)
   so those objects were missing from the index; the integration test found 80 such objects in a new installation.
 - Updated: Solr dates are written with gmdate() instead of gmstrftime(), which PHP 8.1 deprecates; the indexed
   values are the same.
+- Updated: The connection to Solr calls curl_close() only on PHP 7.4; PHP 8.5 deprecates it, and since PHP 8.0 the
+  handle is freed with its last reference. Every request to Solr raised the deprecation on PHP 8.5 and 8.6.
 - Updated: PHP 7.4 to 8.7 (composer.json "php": "^7.4 || ^8.0"); php -l in CI on 7.4 and 8.0 to 8.6.
 - Updated: Solr's own message for a refused search or More Like This reaches tools as error_detail, never site
   visitors (pull request #22 by Ekkehard Dörre).
