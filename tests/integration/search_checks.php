@@ -42,7 +42,9 @@ $indexed = isset( $all['response']['numFound'] ) ? (int)$all['response']['numFou
 $check( $indexed > 0, "the index holds the installation's content ($indexed documents)" );
 
 // Publish a folder with a word of its own
-$word = 'expfindprobe' . substr( md5( uniqid( '', true ) ), 0, 10 );
+// Letters only: Solr's word delimiter splits a word where letters and digits meet, and the
+// minimum-match rules of the search handler then let a shared part match other probes
+$word = 'probe' . strtr( substr( md5( uniqid( '', true ) ), 0, 12 ), '0123456789', 'ghijklmnop' );
 $object = eZContentFunctions::createAndPublishObject( array(
     'class_identifier' => 'folder',
     'parent_node_id'   => 2,
@@ -111,13 +113,16 @@ $check( $after['SearchCount'] == 0, "after the removal '$word' finds nothing (co
 $webWord = getenv( 'EXPFIND_WEB_WORD' );
 if ( $webWord )
 {
+    // Under the content root of the public siteaccess, which searches only its own tree
+    $siteAccess = getenv( 'EXPFIND_SITE_ACCESS' ) ?: 'site';
+    $siteRoot = (int)eZSiteAccess::getIni( $siteAccess, 'content.ini' )->variable( 'NodeSettings', 'RootNode' );
     $webObject = eZContentFunctions::createAndPublishObject( array(
         'class_identifier' => 'folder',
-        'parent_node_id'   => 2,
+        'parent_node_id'   => $siteRoot > 0 ? $siteRoot : 2,
         'attributes'       => array( 'name' => "Web $webWord" ),
     ) );
     eZSearch::getEngine()->commit();
-    $check( $webObject instanceof eZContentObject, "a folder named \"Web $webWord\" is published for the web checks" );
+    $check( $webObject instanceof eZContentObject, "a folder named \"Web $webWord\" is published below node $siteRoot ($siteAccess) for the web checks" );
 }
 
 echo $failures === 0 ? "PASS: all search checks\n" : "FAIL: $failures search check(s)\n";

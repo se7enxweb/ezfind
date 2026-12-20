@@ -44,7 +44,7 @@ echo "== Exponential: installing on SQLite"
 "$php" bin/php/install.php --apply --no-crontab --password="$ADMIN_PASSWORD" --url=http://127.0.0.1:8000
 
 echo "== Inactive until a site enables it"
-if "$php" bin/php/ezexec.php "$ext/tests/integration/active_extensions.php" 2>/dev/null | grep -qx 'ezfind'; then
+if "$php" bin/php/ezexec.php --allow-root-user "$ext/tests/integration/active_extensions.php" 2>/dev/null | grep -qx 'ezfind'; then
     echo "FAIL: ezfind is active right after the installation"; exit 1
 fi
 echo "PASS: ezfind is installed but not active after the installation"
@@ -58,6 +58,12 @@ fi
 # A second [ExtensionSettings] block continues the first one.
 "$php" -d display_errors=stderr "$ext/tests/integration/ini_append.php" "$override" \
     '[ExtensionSettings]' 'ActiveExtensions[]=ezfind'
+# The test signs in to the administration with a password only: no second factor on this
+# throwaway installation (the installer enforces it for administrators)
+if [ -f settings/override/sevenxauthentication2fa.ini.append.php ]; then
+    "$php" "$ext/tests/integration/ini_append.php" settings/override/sevenxauthentication2fa.ini.append.php \
+        '[General]' 'Enforce2FA=disabled'
+fi
 cat > settings/override/solr.ini.append.php <<INI
 <?php /* #?ini charset="utf-8"?
 
@@ -68,7 +74,7 @@ SearchServerURI=$solr_url
 INI
 
 echo "== Autoloads, the elevation table, caches"
-"$php" bin/php/ezpgenerateautoloads.php -e
-"$php" bin/php/ezexec.php "$ext/tests/integration/create_table.php"
+"$php" bin/php/ezpgenerateautoloads.php -e --allow-root-user
+"$php" bin/php/ezexec.php --allow-root-user "$ext/tests/integration/create_table.php"
 "$php" bin/php/ezcache.php --clear-all --allow-root-user >/dev/null
 echo "PASS: site ready in $site"

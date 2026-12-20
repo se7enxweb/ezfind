@@ -26,15 +26,16 @@ failed() { echo "FAIL: $*"; fail=$((fail + 1)); }
 show() { sed -e 's/<[^>]*>//g' -e '/^[[:space:]]*$/d' <<<"$1" | head -25 | sed 's/^/    | /'; }
 
 echo "== Index"
-if "$php" -d error_reporting=-1 extension/ezfind/bin/php/updatesearchindexsolr.php -s admin --clean; then
+if "$php" -d error_reporting=-1 extension/ezfind/bin/php/updatesearchindexsolr.php -s admin --clean --allow-root-user; then
     pass "updatesearchindexsolr.php indexed the installation"
 else
     failed "updatesearchindexsolr.php exited with $?"
 fi
 
 echo "== Search checks"
-word="expfindweb$(date +%s)"
-if EXPFIND_WEB_WORD="$word" "$php" -d error_reporting=-1 bin/php/ezexec.php -s admin \
+# Letters only, see search_checks.php
+word="web$(head -c 512 /dev/urandom | tr -dc 'a-z' | head -c 12)"
+if EXPFIND_WEB_WORD="$word" "$php" -d error_reporting=-1 bin/php/ezexec.php -s admin --allow-root-user \
         extension/ezfind/tests/integration/search_checks.php; then
     pass "search_checks.php"
 else
@@ -53,7 +54,8 @@ for _ in $(seq 1 30); do
     sleep 1
 done
 
-page=$(curl -s -w '\n%{http_code}' "http://127.0.0.1:$port/site/content/search?SearchText=$word")
+# content/search answers a search text with a redirect to its view parameters, (text)/<word>
+page=$(curl -s -L -w '\n%{http_code}' "http://127.0.0.1:$port/site/content/search?SearchText=$word")
 code=${page##*$'\n'}
 if [ "$code" = 200 ] && grep -q "Web $word" <<<"$page"; then
     pass "the site's content/search lists \"Web $word\""
@@ -78,7 +80,7 @@ else
     show "$page"
 fi
 
-page=$(curl -s -w '\n%{http_code}' -b "$jar" "http://127.0.0.1:$port/admin/content/search?SearchText=$word")
+page=$(curl -s -L -w '\n%{http_code}' -b "$jar" "http://127.0.0.1:$port/admin/content/search?SearchText=$word")
 code=${page##*$'\n'}
 if [ "$code" = 200 ] && grep -q "Web $word" <<<"$page"; then
     pass "the admin's content/search lists \"Web $word\""
@@ -89,8 +91,9 @@ fi
 rm -f "$jar"
 
 echo "== Logs: nothing from the extension"
-problems=$(grep -rhiE 'deprecated|warning|fatal|error|notice' var/log var/*/log 2>/dev/null \
-    | grep 'extension/ezfind/' | sort | uniq -c | sort -rn | head -20)
+# PHP's messages name the file: "<Deprecated|Warning|Notice|...> ... in <path> on line <n>"
+problems=$(grep -rhiE '(deprecated|warning|notice|error).* in [^ ]*extension/ezfind/[^ ]* on line' var/log var/*/log 2>/dev/null \
+    | sort | uniq -c | sort -rn | head -20)
 if [ -z "$problems" ]; then
     pass "no deprecation, warning or error from the extension in var/log"
 else

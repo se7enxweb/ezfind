@@ -52,7 +52,13 @@ jobs:
           distribution: temurin
           java-version: '8'
 
+      # Composer resolves the packages on the job's PHP. On PHP 7.4 the kernel's one-command
+      # installer (bin/php/install.php) runs on the runner's PHP 8.3, as the kernel's main
+      # branch does not finish an installation on 7.4; indexing, searching and the web
+      # checks below then run on 7.4.
       - name: Install Exponential with se7enxweb/exp_find
+        env:
+          PHP: ${{ matrix.php == '7.4' && '/usr/bin/php8.3' || 'php' }}
         run: bash exp_find/tests/integration/setup-site.sh site exp_find
 
       - name: Start the bundled Solr (extension/ezfind/java)
