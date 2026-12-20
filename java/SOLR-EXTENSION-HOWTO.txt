@@ -13,7 +13,7 @@ Introduction
 ============
 
 This little note explains how to build the Solr extensions used in eZ Find.
-In effect, a few additions were necessary to make the integration of Solr in eZ Publish complete.
+In effect, a few additions were necessary to make the integration of Solr in Exponential (then eZ Publish) complete.
 
 
 Prerequisites

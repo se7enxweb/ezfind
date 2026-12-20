@@ -1,43 +1,33 @@
-Installing eZFind
-=================
+Installing exp_find
+===================
 
-Requirements:
--------------
-- eZ Publish 4.7 or eZ Publish 5.x
-- Java Runtime Environment 7.x (http://www.oracle.com/technetwork/java/javase/downloads/index.html)
-- PHP Curl extension (http://php.net/manual/en/ref.curl.php)
+exp_find is the Apache Solr search engine for Exponential, the continuation of
+eZ Find. The [README](../README.md) describes every step in detail; this is the
+short version.
 
-Installing:
------------
-1. Extract the ezfind extension and place it in the ezpublish_legacy/extensions folder.
-2. Run it:
+Requirements
+------------
 
-   1. For small sites: use a regular java 1.7 JRE from Oracle
-      Start the Java based search engine (based on Solr).
-      Enter `extension/ezfind/java` and start the Solr engine with the command:
+- Exponential 6.x
+- PHP 7.4 or 8.0 to 8.7, with the curl extension
+- Java 8 for the bundled Solr 4.10.1 (`java/start.jar`), or a Solr 4.x server of
+  your own with the configuration in `java/solr/ezp-default/conf`
 
-      ```bash
-      $ java -Dezfind -jar start.jar
-      ```
-      (See configuration for more details)
-      Make sure that the user running the java application has write access to
-      `extension/ezfind/java/solr/` and `extension/ezfind/java/logs` .
-   2. For high performance, larger sites, use a 64 bit OS and 64 bit Java VM from Oracle (1.7 recommended)
-      you need to use some extra parameters for java too, the following is recommended for typical sites:
+Installing
+----------
 
-      ```bash
-      $ java -server -d64 -Xmx1500m -Xms1500m -XX:+UseParallelGC -XX:+AggressiveOpts -XX:NewRatio=5 -jar start.jar
-      ```
-      This will: make sure the Java VM is started with 64 bit mode,
+1. Install the package. Exponential requires it, so an installation made with
+   Composer already has it in `extension/ezfind`. Otherwise:
 
-3. Enable the extension in eZ Publish. Do this by opening settings/override/site.ini.append.php ,
-   and add in the `[ExtensionSettings]` block:
-
-   ```ini
-   ActiveExtensions[]=ezfind
+   ```bash
+   composer require se7enxweb/exp_find
    ```
-   To get the correct templates for ezwebin, and for all ezfind features to be available,
-   ezfind must be enabled before the ezwebin and ezflow extensions. The final result must follow the following principle:
+
+   It replaces the older package names `se7enxweb/ezfind`, `se7enxweb/ezfind-ls`
+   and `ezsystems/ezfind-ls`. The extension stays inactive until a site enables it.
+
+2. Enable it in `settings/override/site.ini.append.php`, before ezwebin, ezdemo
+   and ezflow:
 
    ```ini
    [ExtensionSettings]
@@ -45,53 +35,58 @@ Installing:
    ActiveExtensions[]=ezwebin
    ActiveExtensions[]=ezflow
    ```
-4. Update the class autoloads by running the script:
+
+3. Create the table `ezfind_elevate_configuration`, with
+   `extension/ezfind/share/db_schema.dba` (`bin/php/ezsqlinsertschema.php`) or the
+   SQL file of your database in `extension/ezfind/sql/<mysql|postgresql|oracle>`:
 
    ```bash
-   $ php bin/php/ezpgenerateautoloads.php
+   mysql -u <user> -p <database> < extension/ezfind/sql/mysql/schema.sql
    ```
-5. Add a table in the database used by your eZ Publish instance. You can do so as follows
-   (from eZ Publish's root directory), in the case you are using MySQL:
+
+4. Regenerate the autoloads and clear the caches:
 
    ```bash
-   $ mysql -u <user> -p <database_name> < extension/ezfind/sql/mysql/schema.sql
+   php bin/php/ezpgenerateautoloads.php --extension
+   php bin/php/ezcache.php --clear-all
    ```
-   The procedure is very similar in case you are using another RDMS. You may want to have a look at the
-   sql/oracle and sql/postgresql for Oracle and PostgreSQL databases respectively.
-   Please refer to the documentation reference for your DBMS if you are experiencing issues.
-6. Clear template override cache with the command:
+
+5. Start Solr. The bundled one:
 
    ```bash
-   $ php bin/php/ezcache.php --clear-id=template-override
+   cd extension/ezfind/java
+   java -Dezfind -jar start.jar
    ```
-7. Re-index the site content by running:
+
+   The user running Java needs write access to `extension/ezfind/java/solr/` and
+   `extension/ezfind/java/logs/`. Larger sites give Java more memory, for example
+   `java -server -Xmx1500m -Xms1500m -Dezfind -jar start.jar`. The kernel's
+   `exp:solr start` runs the same Solr when `settings/solr.ini [SolrSettings]
+   Enabled=true` and `Url` and `BinaryPath` are empty.
+
+6. Index the content:
 
    ```bash
-   $ php extension/ezfind/bin/php/updatesearchindexsolr.php -s <admin siteaccess>
+   php extension/ezfind/bin/php/updatesearchindexsolr.php -s <admin siteaccess> --clean
    ```
 
-Configuration:
---------------
+Configuration
+-------------
 
-* Configuring eZ Publish:
-  See `extension/ezfind/settings/ezfind.ini.append.php` for options.
-* Configuring Solr (Java based search engine):
-  One instance of Solr is able to serve multiple eZ Publish installations.
-  For shared servers, it's recommended to only run one instance Solr.
+- exp_find: `extension/ezfind/settings/ezfind.ini` and `solr.ini` explain every
+  setting; override them in `settings/override/<file>.append.php`. The Solr core
+  is `[SolrBase] SearchServerURI` in `solr.ini`
+  (default `http://localhost:8983/solr/ezp-default`).
+- Solr: one Solr instance can serve several Exponential installations. The index
+  directory is set by `dataDir` in
+  `extension/ezfind/java/solr/ezp-default/conf/solrconfig.xml`; make sure the user
+  running Solr can write there.
+- The `-Dezfind` option only marks the Java process, so it is easy to find in a
+  process list.
 
-  Index options:
-  Solr will store the search index according to the directive in the configuration file
-  `extension/ezfind/java/solr/conf/solrconfig.xml`. Change the `config->dataDir`
-  setting to alter the index path for your intallation. Make sure the permissions are
-  correctly set
+Running as a service
+--------------------
 
-  Java options:
-  The `-Dezfind` option is to make it easier to identify the eZ Find java process. The `-Dezfind` option
-  will be visible in the process listing on unix systems.
-
-Running as service:
--------------------
-It is possible to run eZ Find as a service in Linux. The scripts to do this are located in
-`extension/ezfind/bin/scripts/<dist>`. The supported distributions are Debian and RHEL (including CentOS, Fedora,
-Mandriva and other RedHat based distributions)
-Open the script for your distribution to see installations instructions.
+Scripts to run the bundled Solr as a Linux service are in
+`extension/ezfind/bin/scripts/<debian|rhel|gentoo>`; each one explains its
+installation in its comments.
