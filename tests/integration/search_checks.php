@@ -51,7 +51,7 @@ $object = eZContentFunctions::createAndPublishObject( array(
 $check( $object instanceof eZContentObject, "a folder named \"Probe $word\" is published" );
 if ( !$object instanceof eZContentObject )
 {
-    exit( $failures );
+    eZScript::instance()->shutdown( $failures );
 }
 $nodeID = (int)$object->attribute( 'main_node_id' );
 eZSearch::getEngine()->commit();
@@ -121,4 +121,5 @@ if ( $webWord )
 }
 
 echo $failures === 0 ? "PASS: all search checks\n" : "FAIL: $failures search check(s)\n";
-exit( $failures );
+// The script's shutdown, so the kernel finishes the request; its exit code is the number of failures
+eZScript::instance()->shutdown( $failures );

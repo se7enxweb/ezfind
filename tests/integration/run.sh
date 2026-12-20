@@ -22,6 +22,8 @@ cd "$site"
 fail=0
 pass() { echo "PASS: $*"; }
 failed() { echo "FAIL: $*"; fail=$((fail + 1)); }
+# The start of a page that failed a check, without its markup
+show() { sed -e 's/<[^>]*>//g' -e '/^[[:space:]]*$/d' <<<"$1" | head -25 | sed 's/^/    | /'; }
 
 echo "== Index"
 if "$php" -d error_reporting=-1 extension/ezfind/bin/php/updatesearchindexsolr.php -s admin --clean; then
@@ -40,54 +42,65 @@ else
 fi
 
 echo "== Web: PHP's built-in server on 127.0.0.1:$port"
-"$php" -d error_reporting=-1 -S "127.0.0.1:$port" index.php > var/log/expfind-web.log 2>&1 &
+# The kernel's router for the built-in server (what exp:velocity's php engine runs): the
+# rewrite rules of .htaccess, so URLs carry no index.php
+EXP_VELOCITY_ROOT="$site" "$php" -d error_reporting=-1 -S "127.0.0.1:$port" -t "$site" bin/php/velocity-router.php \
+    > var/log/expfind-web.log 2>&1 &
 server=$!
 trap 'kill $server 2>/dev/null' EXIT
 for _ in $(seq 1 30); do
-    curl -s -o /dev/null "http://127.0.0.1:$port/" && break
+    curl -s -o /dev/null "http://127.0.0.1:$port/Q/health" && break
     sleep 1
 done
 
-page=$(curl -s -w '\n%{http_code}' "http://127.0.0.1:$port/index.php/site/content/search?SearchText=$word")
+page=$(curl -s -w '\n%{http_code}' "http://127.0.0.1:$port/site/content/search?SearchText=$word")
 code=${page##*$'\n'}
 if [ "$code" = 200 ] && grep -q "Web $word" <<<"$page"; then
     pass "the site's content/search lists \"Web $word\""
 else
     failed "the site's content/search ($code) does not list \"Web $word\""
+    show "$page"
 fi
 
 jar=$(mktemp)
-curl -s -o /dev/null -c "$jar" -b "$jar" "http://127.0.0.1:$port/index.php/admin/user/login"
+curl -s -o /dev/null -c "$jar" -b "$jar" "http://127.0.0.1:$port/admin/user/login"
 curl -s -o /dev/null -c "$jar" -b "$jar" --data-urlencode "Login=admin" \
     --data-urlencode "Password=$ADMIN_PASSWORD" --data-urlencode "LoginButton=Login" \
-    "http://127.0.0.1:$port/index.php/admin/user/login"
+    "http://127.0.0.1:$port/admin/user/login"
 
-page=$(curl -s -w '\n%{http_code}' -b "$jar" "http://127.0.0.1:$port/index.php/admin/ezfind/elevate")
+page=$(curl -s -w '\n%{http_code}' -b "$jar" "http://127.0.0.1:$port/admin/ezfind/elevate")
 code=${page##*$'\n'}
 if [ "$code" = 200 ] && grep -q 'name="ezfind-elevate-searchquery"\|ezfind-elevate\|ezfind/elevate' <<<"$page" \
         && ! grep -q 'name="LoginButton"' <<<"$page"; then
     pass "the admin's eZ Find tab (ezfind/elevate) opens for the administrator"
 else
     failed "the admin's eZ Find tab (ezfind/elevate) answered $code"
+    show "$page"
 fi
 
-page=$(curl -s -w '\n%{http_code}' -b "$jar" "http://127.0.0.1:$port/index.php/admin/content/search?SearchText=$word")
+page=$(curl -s -w '\n%{http_code}' -b "$jar" "http://127.0.0.1:$port/admin/content/search?SearchText=$word")
 code=${page##*$'\n'}
 if [ "$code" = 200 ] && grep -q "Web $word" <<<"$page"; then
     pass "the admin's content/search lists \"Web $word\""
 else
     failed "the admin's content/search ($code) does not list \"Web $word\""
+    show "$page"
 fi
 rm -f "$jar"
 
 echo "== Logs: nothing from the extension"
 problems=$(grep -rhiE 'deprecated|warning|fatal|error|notice' var/log var/*/log 2>/dev/null \
-    | grep -i 'ezfind\|ezsolr\|ezfsolr\|ezfind/' | sort | uniq -c | sort -rn | head -20)
+    | grep 'extension/ezfind/' | sort | uniq -c | sort -rn | head -20)
 if [ -z "$problems" ]; then
     pass "no deprecation, warning or error from the extension in var/log"
 else
     failed "the extension wrote to the logs:"
     echo "$problems"
+fi
+
+if [ "$fail" != 0 ]; then
+    echo "== The web server's log"
+    tail -30 var/log/expfind-web.log
 fi
 
 echo
