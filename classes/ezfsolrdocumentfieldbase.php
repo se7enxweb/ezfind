@@ -379,7 +379,7 @@ class ezfSolrDocumentFieldBase
      */
     static function convertTimestampToDate( $timestamp )
     {
-        return gmstrftime( '%Y-%m-%dT%H:%M:%SZ', (int)$timestamp );
+        return gmdate( 'Y-m-d\TH:i:s\Z', (int)$timestamp );
     }
 
 
